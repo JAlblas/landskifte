@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vGuXN/xPOCk2djjLh0AXQIPshv7TAe6Zg2Gc/lGi6vs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://server.arcgisonline.com; connect-src 'self' https://tiles.openfreemap.org https://server.arcgisonline.com; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landskifte · Holbæk og Odsherred</title>
+<meta name="description" content="Kort over arealer i Holbæk og Odsherred, matrikel for matrikel, bygget på offentlige data.">
+<link rel="stylesheet" href="vendor/maplibre-gl-4.7.1/maplibre-gl.css">
+<script src="vendor/maplibre-gl-4.7.1/maplibre-gl.js"></script>
+<style>
+  :root { --ink:#1c221b; --ink2:#586056; --rule:#dfe3da; --page:#f7f8f4; --card:#fff; --accent:#2f6b3a; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body { display:grid; grid-template-columns:360px 1fr; font:15px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--page); }
+  aside { position:relative; overflow:auto; padding:18px 18px 24px; border-right:1px solid var(--rule); }
+  #map { height:100%; min-height:0; }
+  h1 { margin:0; font-size:20px; display:flex; align-items:center; gap:8px; }
+  h2 { margin:22px 0 8px; font-size:15px; }
+  p { margin:6px 0; }
+  .beta { font-size:12px; font-weight:600; padding:1px 7px; border-radius:9px; background:#e6efe3; color:var(--accent); }
+  .muted { color:var(--ink2); font-size:13px; }
+  .tabs { position:sticky; top:-18px; z-index:1; display:flex; margin:14px -18px 12px; padding:0 18px; background:var(--page); border-bottom:1px solid var(--rule); }
+  .tabs button { flex:1; min-height:44px; font:inherit; color:var(--ink2); background:none; border:0; border-bottom:3px solid transparent; cursor:pointer; }
+  .tabs button[aria-selected=true] { color:var(--ink); font-weight:600; border-bottom-color:var(--accent); }
+  .tabs button:focus-visible { outline-offset:-2px; }
+  [role=tabpanel] > h2:first-child { margin-top:0; }
+  footer { margin-top:24px; padding-top:8px; border-top:1px solid var(--rule); }
+  .layer { padding:5px 0; }
+  .layer label { display:flex; gap:9px; align-items:center; cursor:pointer; min-height:28px; }
+  .layer .more { margin:0 0 4px 26px; }
+  .key { display:flex; gap:7px; align-items:center; font-size:13px; }
+  .sw { width:14px; height:14px; border-radius:3px; flex:none; border:1px solid rgb(0 0 0 / .2); }
+  input[type=checkbox] { width:17px; height:17px; accent-color:var(--accent); flex:none; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th { font-weight:400; text-align:left; } td { text-align:right; white-space:nowrap; padding-left:8px; }
+  th, td { padding-top:4px; padding-bottom:4px; border-bottom:1px solid var(--rule); vertical-align:top; }
+  tr:last-child > * { border-bottom:0; }
+  tr.part th { padding-left:14px; color:var(--ink2); }
+  thead td, thead th { color:var(--ink2); font-size:13px; }
+  select, input[type=range] { width:100%; }
+  select { font:inherit; padding:7px; border:1px solid #aab3a5; border-radius:6px; background:#fff; color:inherit; }
+  input[type=range] { accent-color:var(--accent); margin:10px 0 2px; }
+  a { color:var(--accent); }
+  .find { position:relative; margin:12px 0 0; }
+  .find label { display:block; font-size:13px; font-weight:600; margin-bottom:4px; }
+  .find input { width:100%; min-height:42px; padding:8px 11px; font:inherit; color:inherit; background:#fff; border:1px solid #aab3a5; border-radius:6px; }
+  .hits { position:absolute; z-index:3; left:0; right:0; top:100%; margin:4px 0 0; padding:4px; list-style:none; background:var(--card);
+    border:1px solid var(--rule); border-radius:8px; box-shadow:0 4px 18px rgb(0 0 0 / .18); }
+  .hits li { padding:8px; border-radius:6px; cursor:pointer; } .hits li[aria-selected=true], .hits li[role=option]:hover { background:#e6efe3; }
+  .hits li.info { cursor:default; }
+  .copy { min-height:36px; margin:4px 0 8px; padding:6px 12px; font:inherit; font-size:13px; color:var(--accent); background:#fff; border:1px solid #aab3a5; border-radius:6px; cursor:pointer; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .option { margin:8px 0; } .option > strong { display:block; }
+  .tax { margin:10px 0; padding:8px 0 8px 12px; border-left:4px solid #aab3a5; }
+  .tax.likely { border-color:#a8501c; } .tax.maybe { border-color:#c99a1a; }
+  .says { margin:8px 0; padding-left:18px; } .says li { margin:3px 0; }
+  tr.none th, tr.none td { color:var(--ink2); }
+  summary { cursor:pointer; min-height:28px; }
+  #error { color:#a32414; }
+  .bm { position:relative; }
+  .bm-btn svg { display:block; margin:auto; width:18px; height:18px; fill:none; stroke:var(--ink); stroke-width:1.8; stroke-linejoin:round; }
+  .bm-pop { position:absolute; top:0; right:calc(100% + 8px); width:176px; padding:6px; background:var(--card);
+    border:1px solid var(--rule); border-radius:8px; box-shadow:0 4px 18px rgb(0 0 0 / .18); font:14px/1.3 system-ui, sans-serif; }
+  .bm-pop[hidden] { display:none; }
+  .bm-pop strong { display:block; padding:4px 8px 6px; font-size:13px; }
+  .bm-pop button { display:flex; align-items:center; gap:10px; width:100%; min-height:40px; padding:6px 8px; font:inherit;
+    color:var(--ink); text-align:left; background:none; border:0; border-radius:6px; cursor:pointer; }
+  .bm-pop button:hover { background:#e6efe3; }
+  .bm-pop button[aria-checked=true] { font-weight:600; background:#e6efe3; }
+  .bm-pop .thumb { width:28px; height:20px; flex:none; border:1px solid var(--rule); border-radius:4px; }
+  @media (max-width:760px) {
+    body { grid-template-columns:1fr; grid-template-rows:52% 48%; }
+    .maplibregl-ctrl-group button { width:40px; height:40px; }
+    #map { order:-1; } aside { border-right:0; border-top:1px solid var(--rule); padding:14px 16px 24px; }
+    .tabs { top:-14px; margin:10px -16px 12px; padding:0 16px; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Landskifte <span class="beta">Beta</span></h1>
+  <p class="muted">Hvad ligger der på jorden i Holbæk og Odsherred? Søg efter en matrikel, eller klik på en på kortet, for at se tallene.</p>
+  <div class="find">
+    <label for="q">Find en matrikel</label>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Henter matrikler …" disabled
+      role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list">
+    <ul id="hits" class="hits" role="listbox" aria-label="Matrikler" hidden></ul>
+  </div>
+  <p id="error" role="alert" hidden></p>
+
+  <div class="tabs" role="tablist" aria-label="Indhold">
+    <button type="button" role="tab" id="tab-layers" aria-controls="panel-layers" aria-selected="true">Lag</button>
+    <button type="button" role="tab" id="tab-parcel" aria-controls="panel-parcel" aria-selected="false" tabindex="-1">Matrikel</button>
+    <button type="button" role="tab" id="tab-totals" aria-controls="panel-totals" aria-selected="false" tabindex="-1">Samlet</button>
+  </div>
+
+  <section role="tabpanel" id="panel-layers" aria-labelledby="tab-layers">
+    <div id="layers"></div>
+    <h2><label for="metric">Fremhæv matrikler</label></h2>
+    <select id="metric"><option value="">Ingen</option></select>
+    <div id="limit" hidden>
+      <input type="range" id="share" min="0.05" max="1" step="0.05" aria-label="Mindste andel af matriklen">
+      <p class="muted" id="count" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="panel-parcel" aria-labelledby="tab-parcel" hidden>
+    <div id="parcel" aria-live="polite">Søg efter en matrikel, eller zoom ind, og klik på en matrikel på kortet.</div>
+  </section>
+
+  <section role="tabpanel" id="panel-totals" aria-labelledby="tab-totals" hidden>
+    <h2><label for="area">Samlet areal</label></h2>
+    <select id="area"></select>
+    <table id="summary"><thead><tr><th scope="col">Areal</th><td>Hektar</td><td>Andel</td><td>Matrikler</td></tr></thead><tbody></tbody></table>
+    <p class="muted" id="floor"></p>
+  </section>
+
+  <footer>
+    <p class="muted">Kortet er vejledende og kan ikke bruges til at afgøre, om du kan få tilskud eller skal betale afgift.</p>
+    <details>
+      <summary class="muted">Om kortet og kilder</summary>
+      <p class="muted">Tallene er beregnet for hver matrikel ud fra offentlige kort. Kortet viser ingen ejere.
+        Matrikelgrænser er ikke opmålt til kortets formål.</p>
+      <p class="muted" id="credits"></p>
+      <p class="muted" id="version"></p>
+    </details>
+    <p class="muted"><a href="privatliv.html">Privatliv og kontakt</a></p>
+  </footer>
+</aside>
+<div id="map" role="region" aria-label="Kort"></div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const num = (v, d = 0) => v.toLocaleString("da-DK", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (v) => v < 0.01 ? "under 1 %" : `${num(v * 100)} %`;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+let ejerlav = {};   // code -> name, from meta.json
+const place = (p) => ejerlav[p.ejerlav] || `ejerlav ${p.ejerlav}`;
+const fail = (msg) => { $("error").textContent = msg; $("error").hidden = false; };
+
+// Basemaps, as on the Lavland map. The aerial photo is keyless and is only fetched when chosen.
+const BASES = {
+  map: { label: "Kort", thumb: "linear-gradient(135deg, #e9e8e3 0 55%, #c9d7e6 55%)", style: "https://tiles.openfreemap.org/styles/positron" },
+  streets: { label: "Gadekort", thumb: "linear-gradient(135deg, #f3efe6 0 40%, #f6c86b 40% 48%, #dfe9d2 48% 70%, #aacbe8 70%)", style: "https://tiles.openfreemap.org/styles/liberty" },
+  aerial: { label: "Luftfoto", thumb: "linear-gradient(135deg, #3f5a3a 0 35%, #6e7f4e 35% 60%, #2d4c63 60%)", style: { version: 8,
+    sources: { aerial: { type: "raster", tileSize: 256, maxzoom: 19, tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+      attribution: "Luftfoto © Esri, Maxar, Earthstar Geographics, and the GIS User Community" } },
+    layers: [{ id: "aerial", type: "raster", source: "aerial" }] } },
+};
+let base = "map";
+try { const saved = localStorage.getItem("landskifte.basemap"); if (Object.hasOwn(BASES, saved)) base = saved; } catch (_) {}
+// Line colours: [on the maps, on the darker aerial photo].
+const LINES = { kommune: ["#1c221b", "#fff"], parcels: ["#2b2f2a", "#fff"], selected: ["#000", "#ffe14d"] };
+const lineColor = (id) => LINES[id][base === "aerial" ? 1 : 0];
+
+const map = new maplibregl.Map({ container: "map", style: BASES[base].style,
+  bounds: [[11.25, 55.55], [11.9, 56.0]], attributionControl: { compact: true },
+  locale: { "NavigationControl.ZoomIn": "Zoom ind", "NavigationControl.ZoomOut": "Zoom ud" } });
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+const loaded = new Promise((ok) => map.once("load", ok));
+const get = async (url) => { const r = await fetch(url, url.includes("meta") ? { cache: "no-cache" } : {}); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); };
+
+// Swap the basemap under our own layers, which keep their data, order, filters and visibility.
+async function setBase(next, own) {
+  const before = base; base = next; own.sync();
+  try {
+    const style = typeof BASES[next].style === "string" ? await get(BASES[next].style) : BASES[next].style;
+    if (base !== next) return;   // another choice was made while this one loaded
+    map.setStyle(style, { transformStyle: (prev, s) => ({ ...s,
+      sources: { ...s.sources, ...Object.fromEntries(Object.entries(prev.sources).filter(([id]) => own.sources.has(id))) },
+      layers: [...s.layers, ...prev.layers.filter((l) => own.sources.has(l.source)).map((l) =>
+        LINES[l.id] ? { ...l, paint: { ...l.paint, "line-color": lineColor(l.id) } } : l)] }) });
+    try { localStorage.setItem("landskifte.basemap", next); } catch (_) {}
+  } catch (e) {
+    console.error(e);
+    if (base === next) { base = before; own.sync(); fail("Baggrundskortet kunne ikke hentes. Prøv igen."); }
+  }
+}
+
+// A button under the zoom buttons that opens the choice of basemap.
+class BasemapControl {
+  constructor(sources) { this.sources = sources; }
+  onAdd() {
+    const wrap = el("div", null, "maplibregl-ctrl bm"), group = el("div", null, "maplibregl-ctrl-group"), btn = el("button", null, "bm-btn"), pop = el("div", null, "bm-pop");
+    btn.type = "button"; btn.title = "Baggrundskort"; btn.setAttribute("aria-label", "Baggrundskort"); btn.setAttribute("aria-haspopup", "menu");
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12 9.5 5 9.5-5"/><path d="m2.5 16 9.5 5 9.5-5"/></svg>';
+    pop.setAttribute("role", "menu"); pop.setAttribute("aria-label", "Baggrundskort");
+    const title = el("strong", "Baggrundskort"); title.setAttribute("aria-hidden", "true"); pop.append(title);
+    const open = (on) => { pop.hidden = !on; btn.setAttribute("aria-expanded", String(on)); };
+    const items = Object.entries(BASES).map(([id, b]) => {
+      const i = el("button"), t = el("span", null, "thumb"); t.style.background = b.thumb;
+      i.type = "button"; i.tabIndex = -1; i.dataset.base = id; i.setAttribute("role", "menuitemradio"); i.append(t, b.label);
+      i.addEventListener("click", () => { open(false); btn.focus(); if (id !== base) setBase(id, this); });
+      return i;
+    });
+    pop.append(...items); group.append(btn); wrap.append(group, pop);
+    this.sync = () => items.forEach((i) => i.setAttribute("aria-checked", String(i.dataset.base === base)));
+    this.sync(); open(false);
+    const current = () => items.find((i) => i.dataset.base === base).focus();
+    btn.addEventListener("click", (e) => { open(pop.hidden); if (!pop.hidden && e.detail === 0) current(); });
+    wrap.addEventListener("keydown", (e) => {
+      const at = items.indexOf(document.activeElement), step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+      if (step) { e.preventDefault(); if (pop.hidden || at < 0) { open(true); current(); } else items[(at + step + items.length) % items.length].focus(); }
+      else if (e.key === "Escape" && !pop.hidden) { open(false); btn.focus(); }
+      else if (e.key === "Tab") open(false);
+    });
+    this.outside = (e) => { if (!wrap.contains(e.target)) open(false); };
+    document.addEventListener("pointerdown", this.outside);
+    return this.wrap = wrap;
+  }
+  onRemove() { document.removeEventListener("pointerdown", this.outside); this.wrap.remove(); }
+}
+
+function showParcel(meta, p) {
+  const box = $("parcel"); box.replaceChildren();
+  box.append(el("strong", `Matr.nr. ${p.matr}`), el("div", `${place(p)}, ${meta.areas.find((a) => a.code === p.kommune).name} Kommune`, "muted"));
+  let area = `${num(p.ha, 2)} ha på kortet`;
+  if (p.reg_ha) area += `, ${num(p.reg_ha, 2)} ha registreret`;
+  box.append(el("p", area), copyLink());
+  box.append(summary(meta, p));
+  if (meta.grants) box.append(grantAnswer(meta, p));
+  if (meta.tax_check) box.append(taxAnswer(meta, p));
+  box.append(numbersTable(meta, p));
+}
+
+// The address bar always points at the chosen parcel; this copies it.
+function copyLink() {
+  const b = el("button", "Kopiér link til matriklen", "copy"); b.type = "button";
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); b.textContent = "Linket er kopieret"; }
+    catch (_) { b.textContent = "Kopiér adressen øverst i browseren"; }
+  });
+  return b;
+}
+
+// "12a grevinge" -> parcels whose number starts with 12a and whose ejerlav has every other word.
+// An exact number comes first, then an ejerlav that
+// begins with the words. Runs on the loaded parcels: nothing typed leaves the browser.
+const plain = (s) => String(s).toLocaleLowerCase("da-DK").normalize("NFC");
+function findParcels(features, text, max) {
+  const words = plain(text).replace(/matr\.?\s*(nr\.?)?/g, " ").replace(/(\d)\s+([a-zæøå]{1,3})(?=\s|,|$)/, "$1$2").split(/[\s,]+/).filter(Boolean);
+  const nr = words.find((w) => /^\d/.test(w)), rest = words.filter((w) => w !== nr);
+  if (!nr && !rest.some((w) => w.length > 1)) return { hits: [], more: 0 };
+  const all = features.filter(({ properties: p }) => (!nr || plain(p.matr).startsWith(nr)) && rest.every((w) => plain(place(p)).includes(w)));
+  const order = new Intl.Collator("da-DK", { numeric: true }).compare;
+  const rank = ({ properties: p }) => (plain(p.matr) === nr ? 2 : 0) + (rest.length && plain(place(p)).startsWith(rest[0]) ? 1 : 0);
+  all.sort((a, b) => rank(b) - rank(a) || order(a.properties.matr, b.properties.matr) || order(place(a.properties), place(b.properties)));
+  return { hits: all.slice(0, max), more: Math.max(0, all.length - max) };
+}
+
+function searchBox(features, choose) {
+  const q = $("q"), list = $("hits"); let hits = [], at = -1;
+  const mark = (i) => { at = i; [...list.querySelectorAll("[role=option]")].forEach((li, k) => li.setAttribute("aria-selected", String(k === i))); if (i < 0) q.removeAttribute("aria-activedescendant"); else q.setAttribute("aria-activedescendant", `hit-${i}`); };
+  const open = (on) => { list.hidden = !on; q.setAttribute("aria-expanded", String(on)); if (!on) mark(-1); };
+  const pick = (f) => { q.value = `${f.properties.matr}, ${place(f.properties)}`; open(false); choose(f); };
+  const show = () => {
+    if (!q.value.trim()) { open(false); return; }
+    const found = findParcels(features, q.value, 8); hits = found.hits;
+    list.replaceChildren(...hits.map((f, i) => { const li = el("li", `${f.properties.matr}, ${place(f.properties)}`); li.id = `hit-${i}`; li.setAttribute("role", "option"); li.addEventListener("click", () => pick(f)); return li; }));
+    const note = !hits.length ? "Ingen matrikel fundet. Skriv nummer og ejerlav, fx 12a Grevinge." : found.more ? `${num(found.more)} flere. Skriv mere for at finde den rigtige.` : "";
+    if (note) list.append(el("li", note, "muted info"));
+    open(true); mark(hits.length ? 0 : -1);
+  };
+  q.addEventListener("input", show);
+  q.addEventListener("focus", () => { q.select(); });
+  q.addEventListener("keydown", (e) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (step && hits.length) { e.preventDefault(); if (list.hidden) show(); else mark((at + step + hits.length) % hits.length); }
+    else if (e.key === "Enter" && !list.hidden && at >= 0) { e.preventDefault(); pick(hits[at]); }
+    else if (e.key === "Escape") open(false);
+  });
+  document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".find")) open(false); });
+  q.disabled = false; q.placeholder = "Fx 12a Grevinge";
+}
+
+// Every number of the "Samlet areal" table, for this parcel; a layer that misses it shows 0.
+function numbersTable(meta, p) {
+  const t = el("table", null, "all"), head = el("tr"), body = el("tbody"), thead = el("thead");
+  const first = el("th", "Areal"); first.scope = "col";
+  head.append(first, el("td", "Hektar"), el("td", "Andel")); thead.append(head);
+  for (const n of meta.numbers) {
+    const v = p[n.metric], small = p[n.metric + "_small"];
+    const tr = el("tr", null, [n.part ? "part" : "", v == null && !small ? "none" : ""].join(" ").trim()), th = el("th", n.label); th.scope = "row";
+    tr.append(th, el("td", v != null ? num(v * p.ha, 2) : small ? `under ${num(meta.min_overlap_m2)} m²` : "0"), el("td", v != null ? pct(v) : small ? "" : "0 %"));
+    body.append(tr);
+  }
+  t.append(thead, body);
+  const d = el("details"); d.append(el("summary", "Alle tal for matriklen"), t, el("p", "Den samme jord kan være med på flere linjer, så tallene skal ikke lægges sammen.", "muted"));
+  return d;
+}
+
+// The numbers in words. A layer this edition does not show is not mentioned.
+function summary(meta, p) {
+  const has = (m) => meta.numbers.some((n) => n.metric === m);
+  const part = (m) => { const v = p[m]; return v ? meta.share_words.find((w) => v >= w.from).text : null; };
+  const big = (s) => s[0].toUpperCase() + s.slice(1), out = [];
+  const say = (m, yes, no) => { if (has(m)) { const x = part(m); if (x) out.push(yes(x)); else if (no) out.push(no); } };
+  say("field_block_share", (x) => `${big(x)} er landbrugsjord.`, "Matriklen er ikke registreret som landbrugsjord.");
+  say("forest_wanted_share", (x) => `${big(x)} ligger, hvor kommunen gerne vil have ny skov.`);
+  say("forest_unwanted_share", (x) => `${big(x)} ligger, hvor kommunen ikke ønsker ny skov.`);
+  if (has("forest_wanted_share") && !part("forest_wanted_share") && !part("forest_unwanted_share")) out.push("Kommuneplanen udpeger ikke jorden til hverken ønsket eller uønsket ny skov.");
+  say("lavbund_share", (x) => `Der er kulstofrig lavbund på ${x}, ifølge et beregnet kort.`);
+  say("protected_share", (x) => `${big(x)} er registreret som §3-natur eller Natura 2000.`);
+  say("project_share", (x) => `${big(x)} ligger i et projekt med tilsagn.`);
+  const ul = el("ul", null, "says"); ul.append(...out.map((s) => el("li", s))); return ul;
+}
+
+// "What can the land give?" Hectares and amounts come from the export, for the whole property.
+function grantAnswer(meta, p) {
+  const g = meta.grants, d = el("div", null, "tax");
+  d.append(el("strong", "Hvad kan jorden give?"), el("div", "Muligt engangstilskud for hele ejendommen, ikke et tilsagn.", "muted"));
+  const option = (name, ...lines) => { const o = el("div", null, "option"); o.append(el("strong", name), ...lines.filter(Boolean).map((t) => el("div", t))); d.append(o); };
+  const few = `Under ${num(g.min_ha)} ha kræver, at naboer er med.`;
+  const no = p.forest_no_ha ? `${num(p.forest_no_ha, 2)} ha${p.forest_ha ? " mere" : ""} ligger, hvor kommunen ikke ønsker ny skov. Det kræver kommunens tilladelse.` : "";
+  if (p.forest_ha) option("Ny skov", p.forest_kr ? `${num(p.forest_ha, 2)} ha: op til ${num(p.forest_kr)} kr., eller ${num(p.forest_kr_max)} kr. som urørt skov.` : `${num(p.forest_ha, 2)} ha. ${few}`, no);
+  else option("Ny skov", no || "Ingen jord, der ser ud til at opfylde kravene.");
+  if (p.wet_ha) option("Vådområde eller lavbundsprojekt", p.wet_hi ? `${num(p.wet_ha, 2)} ha: ${num(p.wet_lo)}–${num(p.wet_hi)} kr. Mest for jord i omdrift, mindst for permanent græs.` : `${num(p.wet_ha, 2)} ha. ${few}`);
+  else option("Vådområde eller lavbundsprojekt", "Kortene peger ikke på egnet jord.");
+  option("Uændret", p.tax_hi ? `Intet tilskud. Måske afgift: ${num(p.tax_lo)}–${num(p.tax_hi)} kr. om året.` : "Intet tilskud og sandsynligvis ingen CO₂-afgift.");
+  const more = el("details"); more.append(el("summary", "Regler og forbehold"),
+    el("p", `Skov: ${num(g.forest_kr)} kr. pr. ha, eller ${num(g.forest_untouched_kr)} kr. som urørt skov. Mindst ${num(g.min_ha)} ha i sammenhæng. Ikke på kulstofrig lavbund, muligt kvælstofvådområde eller §3-natur.`, "muted"),
+    el("p", `Vådområde og lavbund: ${num(g.wetland_kr[0])}–${num(g.wetland_kr[1])} kr. pr. ha efter brugen i 2017–2021. Naturarealer får mindre. Det kræver en forundersøgelse og et projekt, der bliver godkendt.`, "muted"),
+    el("p", "Vi har ikke kontrolleret fredninger, fortidsminder, servitutter, eksisterende skov, om jorden er dyrket hvert år, eller om der er penge tilbage i puljen. Styrelsen afgør, om du får tilskud. Skat er ikke medregnet.", "muted"));
+  const src = el("p", null, "muted"); g.sources.forEach((s, i) => { const a = el("a", s.label); a.href = s.url; a.target = "_blank"; a.rel = "noopener"; src.append(i ? " · " : "", a); });
+  src.append(`. Satser kontrolleret ${new Date(g.checked).toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" })}.`);
+  more.append(src); d.append(more); return d;
+}
+
+// "Could the CO2 tax hit this land?" Status and amounts come from the export.
+function taxAnswer(meta, p) {
+  const d = el("div", null, `tax ${p.tax || ""}`), t = meta.tax_check, here = (p.tax_wide_share || 0) * p.ha;
+  d.append(el("strong", "Bliver jorden ramt af CO₂-afgiften?"));
+  if (p.tax !== "likely" && p.tax !== "maybe") {
+    d.append(el("div", p.tax === "small" ? "Sandsynligvis ikke. Den kulstofrige landbrugsjord ser ud til at ligge under aftalens grænser." : "Sandsynligvis ikke. Kortet viser ingen kulstofrig landbrugsjord på matriklen."));
+    return d;
+  }
+  const answer = p.tax === "likely" ? "Det ser sådan ud, hvis loven følger aftalen" : "Måske. Det afhænger af, hvordan grænsen på 5 ha bliver målt";
+  d.append(el("div", here ? `${answer}.` : `Ikke på denne matrikel, men måske andre steder på ejendommen.`));
+  d.append(el("p", `Ejendommen har ${num(p.tax_ha, 2)} ha, der kan blive omfattet${here ? `, heraf ${num(Math.min(here, p.tax_ha), 2)} ha på denne matrikel` : ""}.`));
+  d.append(el("p", `Skøn for hele ejendommen: ${num(p.tax_lo)}–${num(p.tax_hi)} kr. om året fra 2028, hvis der ikke er fritagelse.`));
+  if (p.tax_project_share) d.append(el("p", "Noget af jorden ligger i et projekt, der er anlagt eller har tilsagn til etablering. Det kan give fritagelse."));
+  const more = el("details"); more.append(el("summary", "Sådan er det beregnet"),
+    el("p", `Loven er ikke vedtaget. Vi bruger den politiske aftale fra 25. november 2026: ${num(t.kr_per_ton)} kr. pr. ton CO₂e (2022-priser), over 6 % kulstof, sammenhængende områder på mindst 5 ha og mindst ${num(t.min_property_ha, 1)} ha pr. ejendom.`, "muted"),
+    el("p", `Udledningen pr. hektar er ikke fastlagt. Vi regner med ${num(t.tons_per_ha[0])}–${num(t.tons_per_ha[1])} ton om året.`, "muted"),
+    el("p", "Kortet over kulstofrig jord er beregnet, ikke målt på din mark. Det rammer rigtigt ca. 7 ud af 10 gange. Staten vil også bruge et ekstra kort, der sorterer usikre områder fra. Det har vi ikke, så mindre jord end vist her kan ende med at få afgift. Jord uden for Holbæk og Odsherred er ikke talt med. Vådlægning, permanent ekstensivering eller varige bindinger på arealet kan give fritagelse.", "muted"));
+  d.append(more); return d;
+}
+
+const TABS = [...document.querySelectorAll("[role=tab]")];
+function showTab(tab) {
+  for (const t of TABS) {
+    const on = t === tab;
+    t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; $(t.getAttribute("aria-controls")).hidden = !on;
+  }
+  const aside = document.querySelector("aside"), top = document.querySelector(".tabs").previousElementSibling.previousElementSibling;
+  aside.scrollTop = Math.min(aside.scrollTop, top.offsetTop + top.offsetHeight);   // a new tab starts at its top
+}
+TABS.forEach((t, i) => {
+  t.addEventListener("click", () => showTab(t));
+  t.addEventListener("keydown", (e) => {
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault(); const next = TABS[(to + TABS.length) % TABS.length]; showTab(next); next.focus();
+  });
+});
+
+function layerPanel(meta, setLayer) {
+  for (const x of meta.layers) {
+    const d = el("div", null, "layer"), l = el("label"), c = el("input");
+    c.type = "checkbox"; c.checked = !!x.visible; l.append(c);
+    const sw = (color) => { const s = el("span", null, "sw"); s.style.background = color; return s; };
+    if (x.color) l.append(sw(x.color));
+    l.append(el("span", x.label)); d.append(l);
+    const more = el("div", null, "more"); more.hidden = !c.checked;
+    for (const k of x.classes || []) { const r = el("div", null, "key"); r.append(sw(k.color), el("span", k.label)); more.append(r); }
+    if (x.note) more.append(el("p", x.note, "muted"));
+    if (more.childNodes.length) d.append(more);
+    c.addEventListener("change", () => { more.hidden = !c.checked; setLayer(x, c.checked).catch(() => fail("Laget kunne ikke hentes. Prøv igen.")); });
+    $("layers").append(d);
+  }
+}
+
+(async () => {
+  const meta = await get("data/meta.json");
+  ejerlav = meta.ejerlav || {};
+  const v = `?v=${encodeURIComponent(meta.generated_at)}`;
+  map.fitBounds([meta.bounds.slice(0, 2), meta.bounds.slice(2)], { padding: 20, duration: 0 });
+  for (const n of meta.numbers) {
+    $("metric").append(new Option(n.pick || n.label.replace(/^heraf /, "Lavbund ").replace("Lavbund søer", "Søer (§3)").replace("Lavbund til etablering", "Projekt med tilsagn til etablering"), n.metric));
+  }
+  for (const a of meta.areas) $("area").append(new Option(a.name, a.code));
+  const totals = () => {
+    const area = meta.areas.find((a) => a.code === $("area").value);
+    $("summary").tBodies[0].replaceChildren(...meta.numbers.map((n) => {
+      const tr = el("tr", null, n.part ? "part" : ""), th = el("th", n.label), t = n.totals[area.code]; th.scope = "row";
+      tr.append(th, el("td", num(t.ha)), el("td", `${num(t.ha / area.ha * 100, 1)} %`), el("td", num(t.parcels))); return tr;
+    }));
+    $("floor").textContent = `${area.name} er ${num(area.ha)} ha, og andelen er af hele det areal, også på linjer med "heraf". En matrikel tæller med, når laget dækker mindst ${num(meta.min_overlap_m2)} m² af den. En matrikel kan være med på flere linjer.`;
+  };
+  $("area").addEventListener("change", totals); totals();
+  $("credits").textContent = `Kilder: ${meta.credits.join("; ")}. Kommunegrænser: DAGI (CC BY 4.0). ${meta.attributions.map((a) => a + " ").join("")}Beregningerne er vores egne og ikke godkendt af myndighederne.`;
+  $("version").textContent = `Data hentet ${new Date(meta.observed_at).toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" })}. Metode ${meta.methodology_version}.`;
+
+  const parcels = get(`data/parcels.geojson${v}`);
+  await loaded;
+  map.addSource("kommune", { type: "geojson", data: `data/kommune.geojson${v}` });
+  map.addLayer({ id: "kommune", type: "line", source: "kommune", paint: { "line-color": lineColor("kommune"), "line-width": 1.5, "line-dasharray": [3, 2] } });
+  map.addControl(new BasemapControl(new Set(["kommune", "parcels", ...meta.layers.map((x) => x.source)])), "top-right");
+  // Layers keep the list's order, first on top, whichever is switched on first.
+  const below = (x) => {
+    const above = meta.layers.slice(0, meta.layers.indexOf(x)).reverse().find((y) => map.getLayer(y.source));
+    return above ? above.source : map.getLayer("highlight") ? "highlight" : "kommune";
+  };
+  const setLayer = async (x, on) => {
+    if (!map.getSource(x.source)) {
+      if (!on) return;
+      map.addSource(x.source, { type: "geojson", data: `data/${x.source}.geojson${v}` });
+      const color = x.classes ? ["match", ["get", "k"], ...x.classes.flatMap((k) => [k.value, k.color]), "#999"] : x.color;
+      map.addLayer({ id: x.source, type: "fill", source: x.source, paint: { "fill-color": color, "fill-opacity": x.source === "forest_plan" ? 0.25 : 0.5, "fill-antialias": false } }, below(x));
+    }
+    map.setLayoutProperty(x.source, "visibility", on ? "visible" : "none");
+  };
+  layerPanel(meta, setLayer);
+  for (const x of [...meta.layers].reverse()) if (x.visible) await setLayer(x, true);
+
+  const data = await parcels;
+  map.addSource("parcels", { type: "geojson", data, tolerance: 0.2 });
+  map.addLayer({ id: "highlight", type: "fill", source: "parcels", filter: ["literal", false], paint: { "fill-color": "#e6007a", "fill-opacity": 0.45 } }, "kommune");
+  map.addLayer({ id: "parcels", type: "line", source: "parcels", minzoom: 12, paint: { "line-color": lineColor("parcels"), "line-width": ["interpolate", ["linear"], ["zoom"], 12, 0.3, 16, 1.2], "line-opacity": 0.7 } }, "highlight");
+  map.addLayer({ id: "hit", type: "fill", source: "parcels", paint: { "fill-opacity": 0 } }, "kommune");
+  map.addLayer({ id: "selected", type: "line", source: "parcels", filter: ["==", ["get", "id"], ""], paint: { "line-color": lineColor("selected"), "line-width": 3 } });
+  const select = (p) => {
+    history.replaceState(null, "", `#matrikel=${encodeURIComponent(p.id)}`);
+    map.setFilter("selected", ["==", ["get", "id"], p.id]); showParcel(meta, p); showTab($("tab-parcel"));
+  };
+  map.on("click", "hit", (e) => select(e.features[0].properties));
+  const goTo = (f) => {
+    const box = new maplibregl.LngLatBounds(), add = (c) => (typeof c[0] === "number" ? box.extend(c) : c.forEach(add));
+    add(f.geometry.coordinates); map.fitBounds(box, { padding: 60, maxZoom: 16, duration: 0 }); select(f.properties);
+  };
+  searchBox(data.features, goTo);
+  const fromLink = () => {
+    const id = new URLSearchParams(location.hash.slice(1)).get("matrikel"); if (!id) return;
+    const f = data.features.find((x) => String(x.properties.id) === id);
+    if (f) goTo(f); else fail("Matriklen i linket findes ikke på kortet.");
+  };
+  window.addEventListener("hashchange", fromLink); fromLink();
+  map.on("mouseenter", "hit", () => { map.getCanvas().style.cursor = "pointer"; });
+  map.on("mouseleave", "hit", () => { map.getCanvas().style.cursor = ""; });
+
+  $("share").value = meta.highlight_share;
+  const highlight = () => {
+    const m = $("metric").value, s = Number($("share").value);
+    $("limit").hidden = !m;
+    map.setFilter("highlight", m ? [">=", ["coalesce", ["get", m], 0], s] : ["literal", false]);
+    if (!m) return;
+    const hit = data.features.filter((f) => (f.properties[m] || 0) >= s);
+    $("count").textContent = `${num(hit.length)} matrikler, hvor det dækker mindst ${num(s * 100)} % af arealet. De er i alt ${num(hit.reduce((a, f) => a + f.properties.ha, 0))} ha.`;
+  };
+  $("metric").addEventListener("change", highlight); $("share").addEventListener("input", highlight);
+  document.body.dataset.ready = "1";
+})().catch((e) => { console.error(e); fail("Kortets data kunne ikke hentes. Genindlæs siden, eller prøv igen senere."); });
+</script>
+</body>
+</html>

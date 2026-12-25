@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5RHQE2Bzqi0eFdn+GN6/1K7jloM8FPwENkTzCD4DBH8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privatliv og kontakt · Landskifte</title>
+<style>
+  body { margin:0 auto; padding:28px 18px 60px; max-width:680px; font:16px/1.55 system-ui, sans-serif; color:#1c221b; background:#f7f8f4; }
+  h1 { font-size:26px; } h2 { font-size:18px; margin-top:28px; } a { color:#2f6b3a; }
+</style>
+</head>
+<body>
+<p><a href="./">Tilbage til kortet</a></p>
+<h1>Privatliv og kontakt</h1>
+<p>Landskifte viser arealer i Holbæk og Odsherred, matrikel for matrikel. Vi bruger ikke navne, CPR-numre, CVR-numre eller
+  oplysninger om ejere og ansøgere. Men et resultat for en matrikel kan i nogle tilfælde knyttes til den, der ejer
+  jorden. Derfor behandler vi det som personoplysninger.</p>
+
+<h2>Vil du have din matrikel fjernet?</h2>
+<p>Skriv til <span data-email>os</span> med matrikelnummer og ejerlav. Så fjerner vi den fra kortet ved næste
+  opdatering. Du behøver ikke at begrunde det.</p>
+
+<h2>Dataansvarlig</h2>
+<p><span data-name></span>, <span data-email></span></p>
+
+<h2>Oplysninger om matrikler</h2>
+<ul>
+  <li><strong>Hvad:</strong> matrikelnummer, ejerlav, grænser, areal og de beregnede andele. Desuden et skøn over, om
+    jorden kan blive omfattet af den kommende CO₂-afgift, og hvad det kan koste for hele ejendommen om året, og over muligt tilskud til skov eller vådområde.</li>
+  <li><strong>Hvorfra:</strong> offentlige kort og registre. Kilderne står på kortet.</li>
+  <li><strong>Hvorfor:</strong> for at gøre offentlig viden om arealer og Grøn Trepart let at forstå.</li>
+  <li><strong>Retsgrundlag:</strong> legitim interesse, databeskyttelsesforordningens artikel 6, stk. 1, litra f.</li>
+  <li><strong>Hvor længe:</strong> så længe kortet findes. Oplysningerne erstattes, når det opdateres.</li>
+</ul>
+<p>Vi skriver ikke til hver enkelt ejer, fordi det vil kræve en uforholdsmæssigt stor indsats. Vi træffer ingen
+  automatiske afgørelser om personer.</p>
+
+<h2>Når du bruger siden</h2>
+<p>Vi bruger ikke cookies, statistik eller sporing. For at vise siden henter din browser filer fra GitHub Pages (siden
+  og dens data) og OpenFreeMap (baggrundskortet). Vælger du luftfoto,
+  henter den det fra Esri. De modtager derfor din IP-adresse, og nogle af dem kan behandle den uden for EU, blandt andet i USA.
+  Din browser husker, hvilket baggrundskort du har valgt. Det bliver ikke sendt til os.</p>
+<p>Skriver du til os, bruger vi din e-mail til at svare og sletter den, når sagen er afsluttet. Efter en indsigelse
+  gemmer vi matriklens id, så den ikke kommer med igen.</p>
+
+<h2>Dine rettigheder</h2>
+<p>Du kan bede om indsigt, rettelse, sletning og begrænsning, og du kan gøre indsigelse. Du kan klage til Datatilsynet
+  på <a href="https://www.datatilsynet.dk">datatilsynet.dk</a>.</p>
+<p>Senest ændret 22. december 2026.</p>
+<script>
+fetch("data/meta.json").then((r) => r.json()).then(({ contact }) => {
+  document.querySelectorAll("[data-name]").forEach((e) => { e.textContent = contact.name; });
+  document.querySelectorAll("[data-email]").forEach((e) => {
+    const a = document.createElement("a"); a.href = `mailto:${contact.email}`; a.textContent = contact.email; e.replaceChildren(a);
+  });
+});
+</script>
+</body>
+</html>

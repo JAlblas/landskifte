@@ -1,0 +1,901 @@
+{
+ "run_id": "20261225T173239Z-4970840f",
+ "run_at": "2026-12-25T17:32:39+00:00",
+ "methodology_version": "0.3.0",
+ "config_hash": "4970840fb9193c3c8d131f4b02ff340631eeed08e00f982f65728a65f8cbbaac",
+ "generated_at": "2026-12-25T17:35:31+00:00",
+ "public": true,
+ "contact": {
+  "name": "Jasper Alblas",
+  "email": "mail@jalblas.com"
+ },
+ "bounds": [
+  11.27687,
+  55.50893,
+  11.85837,
+  56.01063
+ ],
+ "parcels": 79350,
+ "ejerlav": {
+  "140151": "Stigs Bjergby By, Stigs Bjergby",
+  "140251": "Simmenfeld By, Frydendal",
+  "140252": "Torbenfeld Hgd., Frydendal",
+  "140351": "Gislinge By, Gislinge",
+  "140352": "Gislingegård Hgd., Gislinge",
+  "140353": "Lammefjorden, Gislinge",
+  "140451": "Avdebo By, Hagested",
+  "140452": "Gurede By, Hagested",
+  "140453": "Gl. Hagested By, Hagested",
+  "140454": "Lammefjorden, Hagested",
+  "140455": "Mårsø By, Hagested",
+  "140456": "Ny Hagested By, Hagested",
+  "140551": "Agersvold Hgd., Hjembæk",
+  "140552": "Hjembæk By, Hjembæk",
+  "140553": "Stokkebjerg By, Hjembæk",
+  "140651": "Hørby By, Hørby",
+  "140652": "Kastrup By, Hørby",
+  "140653": "Lindebjerg By, Hørby",
+  "140654": "Markeslev By, Hørby",
+  "140655": "Tuselund, Hørby",
+  "140656": "Uglerup By, Hørby",
+  "140751": "Agersvold Hgd., Jyderup",
+  "140752": "Høed By, Jyderup",
+  "140753": "Jyderup By, Jyderup",
+  "140754": "Tornved By, Jyderup",
+  "140851": "Kundby By, Kundby",
+  "140852": "Lammefjorden, Kundby",
+  "140853": "Marke By, Kundby",
+  "140854": "Sandby By, Kundby",
+  "140855": "Torslunde By, Kundby",
+  "140856": "Trønninge By, Kundby",
+  "140857": "Vognserup Hgd., Kundby",
+  "140951": "Bakkerup By, Mørkøv",
+  "140952": "Knabstrup Dyrehave, Mørkøv",
+  "140953": "Mørkøv By, Mørkøv",
+  "140954": "Nøkkentved By, Mørkøv",
+  "140955": "Tvede Gde., Mørkøv",
+  "140956": "Vented By, Mørkøv",
+  "141051": "Bennebo By, Skamstrup",
+  "141052": "Lisedal, Skamstrup",
+  "141053": "Orelund, Skamstrup",
+  "141054": "Skamstrup By, Skamstrup",
+  "141055": "Skellingsted By, Skamstrup",
+  "141056": "Syvendekøb By, Skamstrup",
+  "141057": "Sørninge By, Skamstrup",
+  "141151": "Gudmandstrup By, Svinninge",
+  "141152": "Lammefjorden, Svinninge",
+  "141153": "Svinninge By, Svinninge",
+  "141154": "Svinninge Vejle, Svinninge",
+  "141251": "Allerup By, Tuse",
+  "141252": "Ny Sonnerup, Tuse",
+  "141253": "Tuse By, Tuse",
+  "141351": "Bognæs By, Udby",
+  "141352": "Kisserup By, Udby",
+  "141353": "Løserup By, Udby",
+  "141354": "Mose By, Udby",
+  "141355": "Udby By, Udby",
+  "141451": "Bybjerg By, Orø",
+  "141452": "Gamløse By, Orø",
+  "141453": "Næsby By, Orø",
+  "150151": "Ågerup By, Ågerup",
+  "150152": "Arnakke By, Ågerup",
+  "150153": "Bredetved By, Ågerup",
+  "150154": "Eriksholm Hgd., Ågerup",
+  "150155": "Kongstrup By, Ågerup",
+  "150156": "Oldgård, Ågerup",
+  "150157": "Torup, Ågerup",
+  "150251": "Algestrup By, Sdr. Asmindrup",
+  "150252": "Ejlstrup, Sdr. Asmindrup",
+  "150253": "Grøntved Overdrev, Sdr. Asmindrup",
+  "150254": "Havreholm, Sdr. Asmindrup",
+  "150255": "Hellestrup By, Sdr. Asmindrup",
+  "150256": "Sigersholm, Sdr. Asmindrup",
+  "150257": "Vinstrup By, Sdr. Asmindrup",
+  "150258": "Sdr. Asmindrup By, Sdr. Asmindrup",
+  "150259": "Vallestrup By, Sdr. Asmindrup",
+  "150351": "Butterup By, Butterup",
+  "150352": "Løvenborg Hgd., Butterup",
+  "150353": "Severinsminde, Butterup",
+  "150451": "Dragerup By, Grandløse",
+  "150452": "Ll. Grandløse By, Grandløse",
+  "150453": "Maltekro, Grandløse",
+  "150454": "St. Grandløse By, Grandløse",
+  "150455": "Tjebberup By, Grandløse",
+  "150456": "Vipperød Gde., Grandløse",
+  "150551": "Bårup By, Kirke Eskilstrup",
+  "150552": "Hegnemose, Kirke Eskilstrup",
+  "150553": "Kirke Eskilstrup By, Kirke Eskilstrup",
+  "150554": "Stestrup By, Kirke Eskilstrup",
+  "150555": "Sønderstrup By, Kirke Eskilstrup",
+  "150651": "Brorfelde By, Kvanløse",
+  "150652": "Holløse By, Kvanløse",
+  "150653": "Igelsø By, Kvanløse",
+  "150654": "Kvanløse By, Kvanløse",
+  "150851": "Dramstrup By, Nr. Jernløse",
+  "150852": "Hanerup By, Nr. Jernløse",
+  "150853": "Knabstrup Abildhave, Nr. Jernløse",
+  "150854": "Løvenborg Hgd., Nr. Jernløse",
+  "150855": "Nørup By, Nr. Jernløse",
+  "150856": "Nr. Jernløse By, Nr. Jernløse",
+  "150857": "Regstrup By, Nr. Jernløse",
+  "150858": "Vented Enghave, Nr. Jernløse",
+  "150951": "Kongsdal Hgd., Undløse",
+  "150952": "Tømmerup By, Undløse",
+  "150953": "Ulkestrup By, Undløse",
+  "150954": "Ulvig By, Undløse",
+  "150955": "Undløse By, Undløse",
+  "150956": "Undløse Overdrev, Undløse",
+  "150957": "Østrup By, Undløse",
+  "151051": "Åstrup Hgd., Soderup",
+  "151052": "Agerup, Soderup",
+  "151053": "Bukkerup By, Soderup",
+  "151054": "Ebberup By, Soderup",
+  "151055": "Elverdams Mølle, Soderup",
+  "151056": "Kvarmløse By, Soderup",
+  "151057": "Nr. Eskilstrup By, Soderup",
+  "151058": "Smidstrup By, Soderup",
+  "151059": "Soderup By, Soderup",
+  "151060": "Tingerup By, Soderup",
+  "151061": "V. Såby Enghave, Soderup",
+  "151251": "Dortheaslyst, Sdr. Jernløse",
+  "151252": "Knabstrup Hgd., Sdr. Jernløse",
+  "151253": "Krøjerup By, Sdr. Jernløse",
+  "151254": "Ll. Knabstrup By, Sdr. Jernløse",
+  "151255": "Mogenstrup By, Sdr. Jernløse",
+  "151256": "Snævre By, Sdr. Jernløse",
+  "151257": "Sdr. Jernløse By, Sdr. Jernløse",
+  "151351": "Borup By, Søndersted",
+  "151352": "Bregnebjergmarken, Søndersted",
+  "151353": "Galge Overdrev, Søndersted",
+  "151354": "Jukkerup Vænge, Søndersted",
+  "151355": "Kagerup By, Søndersted",
+  "151356": "Sibberup By, Søndersted",
+  "151357": "Søndersted By, Søndersted",
+  "151451": "Allerups Springstrupjorder, Søstrup",
+  "151452": "Borup By, Søstrup",
+  "151453": "Holløse By, Søstrup",
+  "151454": "Sasserup By, Søstrup",
+  "151455": "Søstrup By, Søstrup",
+  "151456": "Tingtved By, Søstrup",
+  "151651": "Bonderup Hgd., St. Tåstrup",
+  "151652": "Hammershus, St. Tåstrup",
+  "151653": "Have Borup By, St. Tåstrup",
+  "151654": "Kyringe By, St. Tåstrup",
+  "151655": "St. Merløse By, St. Tåstrup",
+  "151656": "Ordrup By, St. Tåstrup",
+  "151657": "Søtofte By, St. Tåstrup",
+  "151658": "St. Tåstrup By, St. Tåstrup",
+  "151659": "Udstrup By, St. Tåstrup",
+  "151751": "Algestrup By, Tølløse",
+  "151752": "Enghavegårdene, Tølløse",
+  "151753": "Kvarmløse By, Tølløse",
+  "151754": "Lunderød By, Tølløse",
+  "151755": "Marup By, Tølløse",
+  "151756": "Nyby By, Tølløse",
+  "151757": "Nr. Eskilstrup By, Tølløse",
+  "151758": "Nr. Vallenderød By, Tølløse",
+  "151759": "Grøntved Overdrev, Tølløse",
+  "151760": "Skimmede By, Tølløse",
+  "151761": "Skov Vallenderød By, Tølløse",
+  "151762": "Tjørnede By, Tølløse",
+  "151763": "Tølløse Hgd., Tølløse",
+  "151764": "Tølløse By, Tølløse",
+  "151851": "Brændholt By, Ugerløse",
+  "151852": "Fledskov, Ugerløse",
+  "151853": "Jonstrup By, Ugerløse",
+  "151854": "Minnislyst, Ugerløse",
+  "151855": "Nyrup By, Ugerløse",
+  "151856": "Ubberup By, Ugerløse",
+  "151857": "Ugerløse By, Ugerløse",
+  "160151": "Annebjerggård Hgd., Nr. Asmindrup",
+  "160152": "Nr. Asmindrup By, Nr. Asmindrup",
+  "160153": "Brændt By, Nr. Asmindrup",
+  "160154": "Skaverup By, Nr. Asmindrup",
+  "160155": "Svenstrup Hestehave, Nr. Asmindrup",
+  "160156": "Svinninge By, Nr. Asmindrup",
+  "160251": "Åstofte By, Asnæs",
+  "160252": "Asnæs By, Asnæs",
+  "160253": "Høve By, Asnæs",
+  "160254": "Lammefjorden, Asnæs",
+  "160255": "Tolsager By, Asnæs",
+  "160351": "Abildøre By, Egebjerg",
+  "160352": "Bråde By, Egebjerg",
+  "160353": "Bøsserup Ejerlav, Egebjerg",
+  "160354": "Egebjerg By, Egebjerg",
+  "160355": "Frostrup By, Egebjerg",
+  "160356": "Gelstrup By, Egebjerg",
+  "160357": "Glostrup By, Egebjerg",
+  "160358": "Hølkerup By, Egebjerg",
+  "160359": "Lestrup By, Egebjerg",
+  "160360": "Sidinge Fjord, Egebjerg",
+  "160361": "Strandhuse, Egebjerg",
+  "160362": "Ulkerup Skov, Egebjerg",
+  "160363": "Unnerud By, Egebjerg",
+  "160451": "Bjergene, Fårevejle",
+  "160452": "Dragsholm Hgd., Fårevejle",
+  "160453": "Fårevejle By, Fårevejle",
+  "160454": "Ordrup By, Fårevejle",
+  "160455": "Lammefjorden, Fårevejle",
+  "160456": "Stubberup By, Fårevejle",
+  "160457": "Veddinge By, Fårevejle",
+  "160551": "Atterup By, Grevinge",
+  "160552": "Engelstrup By, Grevinge",
+  "160553": "Frenderup By, Grevinge",
+  "160554": "Grevinge By, Grevinge",
+  "160555": "Grevinge Overdrev, Grevinge",
+  "160556": "Gundestrup By, Grevinge",
+  "160557": "Herrestrup By, Grevinge",
+  "160558": "Holte By, Grevinge",
+  "160559": "Lammefjorden, Grevinge",
+  "160560": "Ostrup By, Grevinge",
+  "160561": "Plejerup By, Grevinge",
+  "160562": "Prejlerup By, Grevinge",
+  "160563": "Sidinge Fjord, Grevinge",
+  "160564": "Sneglerup By, Grevinge",
+  "160565": "Torrendrup By, Grevinge",
+  "160651": "Annebjerggård Hgd., Højby",
+  "160652": "Borrevang, Højby",
+  "160653": "Ebbeløkke By, Højby",
+  "160654": "Ellinge Hgd., Højby",
+  "160655": "Ellinge Lyng, Højby",
+  "160656": "Gudmindrup By, Højby",
+  "160657": "Holmstrup By, Højby",
+  "160658": "Højby By, Højby",
+  "160659": "Klint By, Højby",
+  "160660": "Lumsås By, Højby",
+  "160661": "Nygård By, Højby",
+  "160662": "Nyrup By, Højby",
+  "160663": "Sonnerup By, Højby",
+  "160664": "Stårup By, Højby",
+  "160665": "Stenstrup By, Højby",
+  "160666": "Tengslemark By, Højby",
+  "160751": "Hørve By, Hørve",
+  "160752": "Lammefjorden, Hørve",
+  "160753": "Svinninge Vejle, Hørve",
+  "160754": "Vejleby By, Hørve",
+  "160851": "Overby By, Odden",
+  "160852": "Yderby By, Odden",
+  "160951": "Hovvig, Rørvig",
+  "160952": "Nakke By, Rørvig",
+  "160953": "Rørvig By, Rørvig",
+  "161051": "Bjergesø By, Vallekilde",
+  "161052": "Dragsholm Hgd., Vallekilde",
+  "161053": "Skippinge By, Vallekilde",
+  "161054": "Starreklinte By, Vallekilde",
+  "161055": "Svinninge Vejle, Vallekilde",
+  "161056": "Vallekilde By, Vallekilde",
+  "161151": "Bognæs By, Vig",
+  "161152": "Eskilstrup By, Vig",
+  "161153": "Hønsinge By, Vig",
+  "161154": "Jyderup By, Vig",
+  "161155": "Kelstrup By, Vig",
+  "161156": "Kollekolle By, Vig",
+  "161157": "Ll. Egebjerg By, Vig",
+  "161158": "Rode By, Vig",
+  "161159": "Sejstrup By, Vig",
+  "161160": "Sidinge By, Vig",
+  "161161": "Sidinge Fjord, Vig",
+  "161162": "Ulstrup By, Vig",
+  "161163": "Vig By, Vig",
+  "170551": "Akselholm Gde., Holmstrup",
+  "170552": "Dønnerup Hgd., Holmstrup",
+  "170553": "Brokøb By, Holmstrup",
+  "170554": "Holmstrup By, Holmstrup",
+  "170555": "Kajemose By, Holmstrup",
+  "2000851": "Holbæk Bygrunde",
+  "2000852": "Holbæk Markjorder",
+  "2000853": "Hellestrup, Holbæk Jorder",
+  "2000854": "Ladegården, Holbæk Jorder",
+  "2000855": "Langerød, Holbæk Jorder",
+  "2000856": "Tveje Merløse, Holbæk Jorder",
+  "2000857": "Tåstrup, Holbæk Jorder",
+  "2001051": "Nykøbing S. Bygrunde",
+  "2001052": "Annebjerggård, Nykøbing S. Jorder",
+  "2001053": "Flyvesandslodderne, Nykøbing S. Jorder",
+  "2001054": "Grønnehave, Nykøbing S. Jorder",
+  "2001055": "Hovvig, Nykøbing S. Jorder",
+  "2001056": "Nykøbing S. Torsjorder",
+  "2001057": "Nykøbing S. Vangjorder",
+  "2001058": "V. Lyng, Nykøbing S. Jorder",
+  "2001059": "Ø. Lyng, Nykøbing S. Jorder"
+ },
+ "areas": [
+  {
+   "code": "all",
+   "name": "Holbæk og Odsherred",
+   "ha": 93588,
+   "parcels": 79350
+  },
+  {
+   "code": "0316",
+   "name": "Holbæk",
+   "ha": 57922,
+   "parcels": 34376
+  },
+  {
+   "code": "0306",
+   "name": "Odsherred",
+   "ha": 35666,
+   "parcels": 44974
+  }
+ ],
+ "min_overlap_m2": 100.0,
+ "highlight_share": 0.5,
+ "share_words": [
+  {
+   "from": 0.995,
+   "text": "hele matriklen"
+  },
+  {
+   "from": 0.9,
+   "text": "næsten hele matriklen"
+  },
+  {
+   "from": 0.5,
+   "text": "det meste af matriklen"
+  },
+  {
+   "from": 0.1,
+   "text": "en del af matriklen"
+  },
+  {
+   "from": 0,
+   "text": "en lille del af matriklen"
+  }
+ ],
+ "credits": [
+  "Matriklen, Geodatastyrelsen (CC BY 4.0)",
+  "Kulstof2022 (Tørverig lavbund 2024), Aarhus Universitet og Landbrugsstyrelsen",
+  "MARS, Styrelsen for Grøn Arealomlægning og Vandmiljø",
+  "Beskyttede naturtyper, kommunerne, via Danmarks Miljøportal",
+  "Natura 2000, Miljøstyrelsen, via Danmarks Miljøportal",
+  "Vådområdepotentiale 2026, Landbrugsstyrelsen",
+  "Markblokke 2026, Landbrugsstyrelsen",
+  "Kommuneplanerne for Holbæk og Odsherred, via Plandata.dk (CC BY 4.0)"
+ ],
+ "attributions": [
+  "Indeholder data, som benyttes i henhold til vilkår for brug af danske offentlige data."
+ ],
+ "layers": [
+  {
+   "source": "lavbund",
+   "label": "Kulstofrig lavbund",
+   "credit": "Kulstof2022 (Tørverig lavbund 2024), Aarhus Universitet og Landbrugsstyrelsen",
+   "note": "Beregnet kort, ikke en jordprøve. Kortet afgør ikke, om jorden bliver omfattet af en afgift.",
+   "visible": true,
+   "classes": [
+    {
+     "value": "6-12",
+     "label": "6–12 % kulstof (usikker klasse)",
+     "color": "#c08a4e"
+    },
+    {
+     "value": ">12",
+     "label": "Over 12 % kulstof",
+     "color": "#6b3f17"
+    }
+   ]
+  },
+  {
+   "source": "projects",
+   "label": "Projekter med tilsagn (MARS)",
+   "credit": "MARS, Styrelsen for Grøn Arealomlægning og Vandmiljø",
+   "note": "Forundersøgelsestilsagn er ikke en beslutning om at gennemføre projektet.",
+   "classes": [
+    {
+     "value": "Forundersøgelsestilsagn",
+     "label": "Kun forundersøgelse",
+     "color": "#f0a202"
+    },
+    {
+     "value": "Etableringstilsagn",
+     "label": "Tilsagn til etablering",
+     "color": "#e4572e"
+    },
+    {
+     "value": "Anlagt",
+     "label": "Anlagt",
+     "color": "#9b1d20"
+    }
+   ]
+  },
+  {
+   "source": "project_sketches",
+   "label": "Skitseprojekter (MARS)",
+   "credit": "MARS, Styrelsen for Grøn Arealomlægning og Vandmiljø",
+   "note": "Idéer fra de lokale treparter. Intet er besluttet.",
+   "color": "#8a8a8a"
+  },
+  {
+   "source": "section3",
+   "label": "§3-beskyttet natur",
+   "credit": "Beskyttede naturtyper, kommunerne, via Danmarks Miljøportal",
+   "note": "Vejledende registrering. Kommunen afgør, om et areal er beskyttet.",
+   "color": "#2a78d6"
+  },
+  {
+   "source": "n2000_habitat",
+   "label": "Natura 2000, habitatområde",
+   "credit": "Natura 2000, Miljøstyrelsen, via Danmarks Miljøportal",
+   "color": "#7b3fb0"
+  },
+  {
+   "source": "n2000_birds",
+   "label": "Natura 2000, fuglebeskyttelse",
+   "credit": "Natura 2000, Miljøstyrelsen, via Danmarks Miljøportal",
+   "color": "#b05fa8"
+  },
+  {
+   "source": "n_wetland",
+   "label": "Muligt kvælstofvådområde",
+   "credit": "Vådområdepotentiale 2026, Landbrugsstyrelsen",
+   "note": "Potentiale på et kort, ikke et planlagt projekt.",
+   "color": "#1a9e9e"
+  },
+  {
+   "source": "field_blocks",
+   "label": "Landbrugsjord (markblokke)",
+   "credit": "Markblokke 2026, Landbrugsstyrelsen",
+   "note": "Registreret landbrugsjord i 2026.",
+   "color": "#c9a800"
+  },
+  {
+   "source": "forest_plan",
+   "label": "Skovrejsning i kommuneplanen",
+   "credit": "Kommuneplanerne for Holbæk og Odsherred, via Plandata.dk (CC BY 4.0)",
+   "note": "Ønsket betyder ikke, at man får tilskud. I uønskede områder kræver skovrejsning kommunens tilladelse. Resten har ingen udpegning.",
+   "visible": true,
+   "classes": [
+    {
+     "value": "Ønsket",
+     "label": "Skov ønsket",
+     "color": "#2f8a3c"
+    },
+    {
+     "value": "Uønsket",
+     "label": "Skov uønsket",
+     "color": "#d0694a"
+    }
+   ]
+  }
+ ],
+ "numbers": [
+  {
+   "metric": "lavbund_share",
+   "label": "Kulstofrig lavbund",
+   "totals": {
+    "all": {
+     "ha": 5523,
+     "parcels": 8408
+    },
+    "0316": {
+     "ha": 3688,
+     "parcels": 3505
+    },
+    "0306": {
+     "ha": 1834,
+     "parcels": 4903
+    }
+   }
+  },
+  {
+   "metric": "lavbund_over_12_share",
+   "label": "heraf over 12 % kulstof",
+   "part": true,
+   "totals": {
+    "all": {
+     "ha": 2271,
+     "parcels": 2677
+    },
+    "0316": {
+     "ha": 1842,
+     "parcels": 1374
+    },
+    "0306": {
+     "ha": 430,
+     "parcels": 1303
+    }
+   }
+  },
+  {
+   "metric": "lavbund_field_block_share",
+   "label": "heraf på landbrugsjord",
+   "part": true,
+   "totals": {
+    "all": {
+     "ha": 3062,
+     "parcels": 3240
+    },
+    "0316": {
+     "ha": 2148,
+     "parcels": 1809
+    },
+    "0306": {
+     "ha": 914,
+     "parcels": 1431
+    }
+   }
+  },
+  {
+   "metric": "lavbund_forest_wanted_share",
+   "label": "heraf hvor skov er ønsket",
+   "part": true,
+   "totals": {
+    "all": {
+     "ha": 387,
+     "parcels": 1264
+    },
+    "0316": {
+     "ha": 181,
+     "parcels": 708
+    },
+    "0306": {
+     "ha": 205,
+     "parcels": 556
+    }
+   }
+  },
+  {
+   "metric": "lavbund_forest_unwanted_share",
+   "label": "heraf hvor skov er uønsket",
+   "part": true,
+   "totals": {
+    "all": {
+     "ha": 4007,
+     "parcels": 6200
+    },
+    "0316": {
+     "ha": 2490,
+     "parcels": 2032
+    },
+    "0306": {
+     "ha": 1517,
+     "parcels": 4168
+    }
+   }
+  },
+  {
+   "metric": "field_block_share",
+   "label": "Landbrugsjord",
+   "totals": {
+    "all": {
+     "ha": 57275,
+     "parcels": 10850
+    },
+    "0316": {
+     "ha": 37847,
+     "parcels": 6298
+    },
+    "0306": {
+     "ha": 19428,
+     "parcels": 4552
+    }
+   }
+  },
+  {
+   "metric": "forest_wanted_share",
+   "label": "Skov ønsket",
+   "totals": {
+    "all": {
+     "ha": 22598,
+     "parcels": 6232
+    },
+    "0316": {
+     "ha": 16929,
+     "parcels": 4468
+    },
+    "0306": {
+     "ha": 5669,
+     "parcels": 1764
+    }
+   }
+  },
+  {
+   "metric": "forest_unwanted_share",
+   "label": "Skov uønsket",
+   "totals": {
+    "all": {
+     "ha": 49995,
+     "parcels": 48944
+    },
+    "0316": {
+     "ha": 25183,
+     "parcels": 6368
+    },
+    "0306": {
+     "ha": 24812,
+     "parcels": 42576
+    }
+   }
+  },
+  {
+   "metric": "p3_share",
+   "label": "§3-beskyttet natur",
+   "totals": {
+    "all": {
+     "ha": 7030,
+     "parcels": 7754
+    },
+    "0316": {
+     "ha": 4101,
+     "parcels": 3624
+    },
+    "0306": {
+     "ha": 2930,
+     "parcels": 4130
+    }
+   }
+  },
+  {
+   "metric": "p3_lake_share",
+   "label": "heraf søer",
+   "part": true,
+   "totals": {
+    "all": {
+     "ha": 1170,
+     "parcels": 3838
+    },
+    "0316": {
+     "ha": 738,
+     "parcels": 2320
+    },
+    "0306": {
+     "ha": 432,
+     "parcels": 1518
+    }
+   }
+  },
+  {
+   "metric": "n2000_share",
+   "label": "Natura 2000",
+   "totals": {
+    "all": {
+     "ha": 3183,
+     "parcels": 1159
+    },
+    "0316": {
+     "ha": 1352,
+     "parcels": 264
+    },
+    "0306": {
+     "ha": 1831,
+     "parcels": 895
+    }
+   }
+  },
+  {
+   "metric": "protected_share",
+   "label": "§3 eller Natura 2000",
+   "totals": {
+    "all": {
+     "ha": 8849,
+     "parcels": 8030
+    },
+    "0316": {
+     "ha": 4977,
+     "parcels": 3697
+    },
+    "0306": {
+     "ha": 3872,
+     "parcels": 4333
+    }
+   }
+  },
+  {
+   "metric": "n_wetland_share",
+   "label": "Muligt kvælstofvådområde",
+   "totals": {
+    "all": {
+     "ha": 7807,
+     "parcels": 10731
+    },
+    "0316": {
+     "ha": 4607,
+     "parcels": 2355
+    },
+    "0306": {
+     "ha": 3200,
+     "parcels": 8376
+    }
+   }
+  },
+  {
+   "metric": "project_share",
+   "label": "Projekt med tilsagn",
+   "totals": {
+    "all": {
+     "ha": 4273,
+     "parcels": 1062
+    },
+    "0316": {
+     "ha": 3698,
+     "parcels": 833
+    },
+    "0306": {
+     "ha": 575,
+     "parcels": 229
+    }
+   }
+  },
+  {
+   "metric": "project_established_share",
+   "label": "heraf til etablering eller anlagt",
+   "part": true,
+   "totals": {
+    "all": {
+     "ha": 802,
+     "parcels": 251
+    },
+    "0316": {
+     "ha": 629,
+     "parcels": 179
+    },
+    "0306": {
+     "ha": 173,
+     "parcels": 72
+    }
+   }
+  },
+  {
+   "metric": "project_sketch_share",
+   "label": "Skitseprojekt",
+   "totals": {
+    "all": {
+     "ha": 18661,
+     "parcels": 9772
+    },
+    "0316": {
+     "ha": 9590,
+     "parcels": 5317
+    },
+    "0306": {
+     "ha": 9071,
+     "parcels": 4455
+    }
+   }
+  },
+  {
+   "metric": "tax_wide_share",
+   "label": "Mulig CO₂-afgift (bred læsning)",
+   "totals": {
+    "all": {
+     "ha": 2209,
+     "parcels": 1033
+    },
+    "0316": {
+     "ha": 1698,
+     "parcels": 685
+    },
+    "0306": {
+     "ha": 511,
+     "parcels": 348
+    }
+   }
+  },
+  {
+   "metric": "tax_area_share",
+   "label": "heraf også ved snæver læsning",
+   "part": true,
+   "pick": "Mulig CO₂-afgift (snæver læsning)",
+   "totals": {
+    "all": {
+     "ha": 1556,
+     "parcels": 454
+    },
+    "0316": {
+     "ha": 1212,
+     "parcels": 306
+    },
+    "0306": {
+     "ha": 344,
+     "parcels": 148
+    }
+   }
+  },
+  {
+   "metric": "tax_project_share",
+   "label": "heraf i projekt til etablering eller anlagt",
+   "part": true,
+   "pick": "Mulig CO₂-afgift, men i projekt",
+   "totals": {
+    "all": {
+     "ha": 342,
+     "parcels": 164
+    },
+    "0316": {
+     "ha": 263,
+     "parcels": 119
+    },
+    "0306": {
+     "ha": 78,
+     "parcels": 45
+    }
+   }
+  },
+  {
+   "metric": "forest_grant_share",
+   "label": "Muligt skovtilskud",
+   "totals": {
+    "all": {
+     "ha": 49312,
+     "parcels": 9013
+    },
+    "0316": {
+     "ha": 32689,
+     "parcels": 5288
+    },
+    "0306": {
+     "ha": 16623,
+     "parcels": 3725
+    }
+   }
+  },
+  {
+   "metric": "forest_grant_unwanted_share",
+   "label": "heraf hvor skov er uønsket",
+   "part": true,
+   "pick": "Muligt skovtilskud, men skov er uønsket",
+   "totals": {
+    "all": {
+     "ha": 26955,
+     "parcels": 5631
+    },
+    "0316": {
+     "ha": 16707,
+     "parcels": 3175
+    },
+    "0306": {
+     "ha": 10248,
+     "parcels": 2456
+    }
+   }
+  },
+  {
+   "metric": "wetland_grant_share",
+   "label": "Muligt tilskud til vådområde eller lavbund",
+   "totals": {
+    "all": {
+     "ha": 4576,
+     "parcels": 1824
+    },
+    "0316": {
+     "ha": 3192,
+     "parcels": 1086
+    },
+    "0306": {
+     "ha": 1384,
+     "parcels": 738
+    }
+   }
+  }
+ ],
+ "observed_at": "2026-12-24T13:04:14+00:00",
+ "tax_check": {
+  "min_property_ha": 0.5,
+  "kr_per_ton": 40,
+  "tons_per_ha": [
+   20,
+   35
+  ]
+ },
+ "grants": {
+  "checked": "2026-12-22",
+  "min_ha": 1,
+  "forest_kr": 75500,
+  "forest_untouched_kr": 90500,
+  "wetland_kr": [
+   35500,
+   82500
+  ],
+  "sources": [
+   {
+    "label": "Regler for skovtilskud (BEK 1079)",
+    "url": "https://www.retsinformation.dk/api/pdf/251395"
+   },
+   {
+    "label": "Regler for vådområder og lavbund (BEK 640)",
+    "url": "https://www.retsinformation.dk/eli/lta/2026/640/pdf"
+   }
+  ]
+ }
+}
