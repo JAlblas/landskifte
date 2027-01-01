@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-acYMRDQfcyXGi3Aqfo80VVjzeH/xrvXZS7Src7y2NDs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://server.arcgisonline.com; connect-src 'self' https://tiles.openfreemap.org https://server.arcgisonline.com; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landskifte · Holbæk og Odsherred</title>
+<meta name="description" content="Kort over arealer i Holbæk og Odsherred, matrikel for matrikel, bygget på offentlige data.">
+<link rel="stylesheet" href="vendor/maplibre-gl-4.7.1/maplibre-gl.css">
+<script src="vendor/maplibre-gl-4.7.1/maplibre-gl.js"></script>
+<script src="vendor/pmtiles-4.5.0/pmtiles.js"></script>
+<style>
+  :root { --ink:#1c221b; --ink2:#586056; --rule:#dfe3da; --page:#f7f8f4; --card:#fff; --accent:#2f6b3a; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font:17px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--page); overflow-x:clip; }
+  header { background:var(--card); border-bottom:1px solid var(--rule); }
+  header > div, main { max-width:1360px; margin:0 auto; padding:0 max(20px, 4vw); }
+  header > div { display:flex; flex-wrap:wrap; align-items:center; gap:0 10px; } header a { display:flex; align-items:center; min-height:56px; }
+  header a:first-child { color:inherit; font-size:18px; font-weight:700; text-decoration:none; } header a.back { margin-left:auto; }
+  main { padding-bottom:40px; }
+  .top { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(28px, 4vw, 56px); padding-top:clamp(24px, 4vw, 48px); }
+  body[data-view=page] .top { grid-template-columns:minmax(0,7fr) minmax(0,6fr); }
+  .mapside { align-self:start; position:sticky; top:16px; }
+  #map { height:min(74vh, 720px); min-height:380px; border-radius:12px; overflow:hidden; background:#eceee7; }
+  body[data-view=page] #map { height:min(62vh, 560px); }
+  h1 { margin:0; font-size:clamp(32px, 4vw, 48px); line-height:1.1; letter-spacing:-.01em; text-wrap:balance; } h1:focus { outline:none; }
+  h2 { margin:0 0 4px; font-size:24px; line-height:1.25; }
+  h3 { margin:0; font-size:18px; }
+  p { margin:6px 0; }
+  .beta { font-size:12px; font-weight:600; padding:1px 7px; border-radius:9px; background:#e6efe3; color:var(--accent); }
+  .muted { color:var(--ink2); font-size:15px; }
+  #start { padding-top:clamp(0px, 8vh, 72px); }
+  section { margin-top:48px; }
+  footer { margin-top:56px; padding-top:12px; border-top:1px solid var(--rule); }
+  .layer { padding:5px 0; }
+  .layer label { display:flex; gap:9px; align-items:center; cursor:pointer; min-height:32px; }
+  .layer .more { margin:0 0 4px 26px; }
+  .key { display:flex; gap:7px; align-items:center; font-size:14px; }
+  .legend { display:flex; flex-wrap:wrap; gap:2px 16px; margin-top:12px; color:var(--ink2); }
+  .sw { width:14px; height:14px; border-radius:3px; flex:none; border:1px solid rgb(0 0 0 / .2); }
+  input[type=checkbox] { width:17px; height:17px; accent-color:var(--accent); flex:none; }
+  table { width:100%; border-collapse:collapse; font-size:15px; font-variant-numeric:tabular-nums; }
+  th { font-weight:400; text-align:left; } td { text-align:right; padding-left:8px; }
+  th, td { padding-top:6px; padding-bottom:6px; border-bottom:1px solid var(--rule); vertical-align:top; }
+  tr:last-child > * { border-bottom:0; }
+  tr.part th { padding-left:14px; color:var(--ink2); } tr.sum > * { font-weight:700; }
+  thead td, thead th { color:var(--ink2); font-size:14px; }
+  tr.none th, tr.none td { color:var(--ink2); }
+  select, input[type=range] { width:100%; }
+  select, .field input { min-height:46px; padding:8px 11px; font:inherit; border:1px solid #aab3a5; border-radius:8px; background:#fff; color:inherit; }
+  input[type=range] { min-height:36px; margin:0; accent-color:var(--accent); }
+  a { color:var(--accent); }
+  .find { position:relative; margin:20px 0 6px; }
+  .find label { display:block; font-size:15px; margin-bottom:4px; }
+  .find input { width:100%; min-height:62px; padding:10px 18px; font:inherit; font-size:20px; color:inherit; background:#fff; border:2px solid var(--accent); border-radius:10px; }
+  .hits { position:absolute; z-index:3; left:0; right:0; top:100%; margin:4px 0 0; padding:4px; list-style:none; background:var(--card);
+    border:1px solid var(--rule); border-radius:8px; box-shadow:0 4px 18px rgb(0 0 0 / .18); }
+  .hits li { padding:9px 12px; border-radius:6px; cursor:pointer; } .hits li[aria-selected=true], .hits li[role=option]:hover { background:#e6efe3; }
+  .hits li.info { cursor:default; }
+  .copy { min-height:44px; margin:4px 8px 8px 0; padding:6px 14px; font:inherit; font-size:15px; color:var(--accent); background:#fff; border:1px solid #aab3a5; border-radius:8px; cursor:pointer; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0; padding:0; list-style:none; } .chips li { display:flex; align-items:center; padding-left:12px; border-radius:8px; background:#e6efe3; font-size:14px; }
+  .chips button { width:44px; height:44px; font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+  #answers { margin-top:18px; border-bottom:1px solid var(--rule); }
+  .answer { padding:20px 0; border-top:1px solid var(--rule); }
+  .answer .big { margin:2px 0; font-size:25px; line-height:1.25; font-weight:700; } .answer.no .big { font-size:20px; font-weight:400; color:var(--ink2); }
+  .fields { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px 32px; margin:16px 0; align-items:end; } .field label { display:block; margin-bottom:5px; } .field input:not([type=range]) { width:100%; }
+  #soils { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:20px; margin:20px 0 8px; } .soil { padding:22px; background:var(--card); border:1px solid var(--rule); border-radius:12px; } .verdict { font-size:19px; }
+  details p { max-width:70ch; } #more table { max-width:640px; }
+  .says { margin:8px 0; padding-left:20px; } .says li { margin:5px 0; }
+  summary:not(.maplibregl-ctrl-attrib-button) { cursor:pointer; min-height:32px; padding:4px 0; color:var(--accent); font-size:15px; }
+  #error { color:#a32414; }
+  .bm { position:relative; }
+  .bm-btn svg { display:block; margin:auto; width:18px; height:18px; fill:none; stroke:var(--ink); stroke-width:1.8; stroke-linejoin:round; }
+  .bm-pop { position:absolute; top:0; right:calc(100% + 8px); width:176px; padding:6px; background:var(--card);
+    border:1px solid var(--rule); border-radius:8px; box-shadow:0 4px 18px rgb(0 0 0 / .18); font:14px/1.3 system-ui, sans-serif; }
+  .bm-pop[hidden] { display:none; }
+  .bm-pop strong { display:block; padding:4px 8px 6px; font-size:13px; }
+  .bm-pop button { display:flex; align-items:center; gap:10px; width:100%; min-height:40px; padding:6px 8px; font:inherit;
+    color:var(--ink); text-align:left; background:none; border:0; border-radius:6px; cursor:pointer; }
+  .bm-pop button:hover { background:#e6efe3; }
+  .bm-pop button[aria-checked=true] { font-weight:600; background:#e6efe3; }
+  .bm-pop .thumb { width:28px; height:20px; flex:none; border:1px solid var(--rule); border-radius:4px; }
+  .maplibregl-ctrl-top-left { z-index:3; }   /* the open panel lies over the credits */
+  .maplibregl-ctrl.lag { position:relative; transform:none; }   /* a transform would trap the full-screen panel on phones */
+  .lag { font:15px/1.4 system-ui, sans-serif; } .lag > button { min-height:44px; padding:0 16px; font:inherit; font-weight:600; color:var(--ink); background:#fff; border:0; border-radius:8px; box-shadow:0 1px 6px rgb(0 0 0 / .3); cursor:pointer; }
+  .lag-pop { position:absolute; top:0; left:0; z-index:4; width:330px; overflow:auto; padding:12px 16px; background:var(--card); border-radius:10px; box-shadow:0 4px 18px rgb(0 0 0 / .25); }
+  .lag-pop h2 { font-size:17px; } .lag-pop h3 { margin-top:12px; padding-top:10px; border-top:1px solid var(--rule); font-size:15px; }
+  .lag-pop .close { position:sticky; top:0; float:right; width:44px; height:44px; margin:-8px -10px 0 0; font:inherit; background:var(--card); border:0; cursor:pointer; }
+  .areas { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; } .areas button { min-height:46px; padding:0 18px; font:inherit; font-weight:600; color:inherit; background:#fff; border:1px solid #aab3a5; border-radius:8px; cursor:pointer; } .areas button[aria-pressed=true] { color:var(--accent); background:#e6efe3; border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+  .tabs { display:flex; gap:4px; margin-top:22px; border-bottom:1px solid #aab3a5; } .tabs a { display:flex; align-items:center; min-height:48px; padding:0 16px; margin-bottom:-1px; color:var(--ink2); font-weight:600; text-decoration:none; border-bottom:3px solid transparent; }
+  .tabs a:hover { color:var(--ink); } .tabs a[aria-current] { color:var(--accent); border-color:var(--accent); } #overview section { margin-top:24px; }
+  .grades { display:flex; gap:6px; margin:12px 0; } .grades { flex-wrap:wrap; } .grades button { flex:1; min-height:44px; padding:4px 0; font:inherit; color:inherit; background:#fff; border:1px solid #aab3a5; border-radius:8px; cursor:pointer; }
+  .grades .sw { display:block; width:auto; height:9px; margin:0 7px 3px; } .grades button[aria-pressed=false] { opacity:.45; }
+  .grade { display:inline-block; min-width:1.6em; padding:0 5px; text-align:center; font-weight:700; color:#fff; border-radius:4px; } #score-list .sw, :is(#score-detail, #sheet) h3 .sw { display:inline-block; margin-right:4px; vertical-align:-2px; } .check { display:flex; gap:9px; align-items:center; min-height:44px; }
+  .linkish { padding:4px 0; font:inherit; text-align:left; color:var(--accent); background:none; border:0; text-decoration:underline; cursor:pointer; } #score-list tr.on > * { background:#e6efe3; } #score-detail { margin:12px 0 20px; scroll-margin-top:80px; }
+  header { position:sticky; top:0; z-index:5; } header nav { display:flex; gap:4px; margin-left:auto; padding:4px; background:#eef1ea; border-radius:10px; }
+  header nav a { min-height:44px; padding:0 18px; border-radius:7px; color:var(--ink2); font-weight:600; text-decoration:none; } header nav a:hover { color:var(--ink); } header nav a[aria-current] { color:#fff; background:var(--accent); }
+  @media screen and (min-width:861px) {   /* the app: a panel that scrolls, beside a map that fills the screen */
+    header > div { max-width:none; min-height:64px; padding:0 24px; }
+    main { display:grid; grid-template-columns:clamp(400px, 38vw, 600px) minmax(0,1fr); grid-template-rows:auto auto auto 1fr; max-width:none; padding:0; }
+    body[data-view=page] main { grid-template-columns:clamp(420px, 46vw, 760px) minmax(0,1fr); }
+    main > .top { display:contents; }
+    main > *, .top > :first-child { min-width:0; margin-left:0; margin-right:0; padding-left:32px; padding-right:32px; }
+    #error { grid-area:1 / 1; } .top > :first-child { grid-area:2 / 1; padding-top:28px; } #below { grid-area:3 / 1; } main > footer { grid-area:4 / 1; align-self:end; padding-bottom:20px; }
+    .mapside { grid-area:1 / 2 / 5 / 3; top:64px; display:flex; flex-direction:column; height:calc(100vh - 64px); }
+    .mapside #map, body[data-view=page] .mapside #map { flex:1; height:auto; min-height:0; border-radius:0; } .mapside > :not(#map) { margin:0; padding:5px 16px; background:var(--card); }
+    h1 { font-size:36px; } #start { padding-top:24px; } section { margin-top:36px; }
+  }
+  @media (max-width:1550px) { #soils { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:860px) {
+    header > div { padding-top:6px; padding-bottom:8px; } header > div > a { min-height:40px; } header nav { width:100%; margin:0; } header nav a { flex:1; justify-content:center; padding:0 8px; font-size:15px; }
+    header > div { height:106px; align-content:center; } #score-detail { scroll-margin-top:calc(170px + max(34vh, 200px)); }
+    body[data-view=overview] .mapside { order:-1; position:sticky; top:106px; z-index:2; margin:-20px calc(-1 * max(20px, 4vw)) 0; }
+    body[data-view=overview] #map { height:34vh; min-height:200px; border-radius:0; } body[data-view=overview] #legend { display:none; }
+    body[data-view=overview] #score-legend { margin:0; padding:4px 20px; gap:0 12px; background:var(--card); border-bottom:1px solid var(--rule); } #score-legend .key { font-size:12px; gap:4px; }
+  }
+  .paper { display:none; }
+  .sorter { min-height:44px; padding:0; font:inherit; text-align:inherit; color:var(--accent); background:none; border:0; cursor:pointer; } th[aria-sort] .sorter { font-weight:700; color:var(--ink); }
+  .says-table td { width:52%; text-align:left; white-space:normal; } .says-table input { width:100%; min-height:46px; padding:8px 11px; font:inherit; border:1px solid #aab3a5; border-radius:8px; }
+  #score-list thead th + th { padding-left:8px; vertical-align:bottom; } #score-list thead th { vertical-align:bottom; }
+  @page { size:A4; margin:9mm 12mm; }
+  @media print {
+    body { background:#fff; font-size:14px; } header, .mapside, .copy, .chips button, .noprint { display:none !important; }
+    .top { display:block; padding:0; } main { padding:0; } .soil, .answer { break-inside:avoid; }
+    /* The page of some land as a sheet of paper: one to two pages, with every note open (see "paper" in the script). */
+    body[data-view=page] { font-size:8.5pt; line-height:1.3; } body[data-view=page] .paper { display:block; }
+    body[data-view=page] main > *, body[data-view=page] .top > :first-child { padding:0; margin:0; }
+    body[data-view=page] :is(.muted, details, summary, table, thead td, thead th, .key) { font-size:7.6pt; } body[data-view=page] p { margin:.7mm 0; max-width:none; }
+    body[data-view=page] h1 { font-size:17pt; } body[data-view=page] h2 { font-size:11.5pt; margin:0; break-after:avoid; } body[data-view=page] h3 { font-size:10pt; break-after:avoid; }
+    body[data-view=page] section { margin-top:3mm; } #paper-top { font-size:7.6pt; overflow-wrap:anywhere; } #paper-land { margin-top:2mm; }
+    figure.paper { margin:2mm 0 0; break-inside:avoid; } figure.paper img { display:block; max-width:100%; max-height:58mm; margin:0 auto; border:1px solid #aab3a5; } #sheet-map img { max-height:60mm; }
+    figure.paper .legend { margin-top:1mm; } .sw { print-color-adjust:exact; -webkit-print-color-adjust:exact; } #chips { display:none; }
+    #answers { display:grid; grid-template-columns:1fr 1fr; gap:0 7mm; margin-top:2mm; border:0; } body[data-view=page] .answer { padding:1.5mm 0; }
+    body[data-view=page] .answer .big { font-size:11pt; } summary { list-style:none; min-height:0 !important; padding:0 !important; font-weight:600; color:var(--ink) !important; }
+    #compare .fields { display:none; } #paper-values { break-inside:avoid; break-after:avoid; } #soils { display:flex; gap:5mm; margin:2mm 0; } #soils .soil { flex:1; padding:2mm 3mm; border-radius:2mm; } #soils .verdict { font-size:8.5pt; }
+    body[data-view=page] :is(th, td) { padding-top:.35mm; padding-bottom:.35mm; } #more details.all > div { columns:2; column-gap:8mm; } #more tr { break-inside:avoid; } #more table { max-width:none; } #more tr.none { display:none; }
+    #more.many { display:none; } body[data-view=page] .says { margin:1mm 0; } #more .says { columns:2; column-gap:8mm; } body[data-view=page] .says li { margin:.3mm 0; }
+    :is(body[data-view=page], .sheet) footer { margin-top:4mm; padding-top:2mm; } :is(body[data-view=page], .sheet) footer details { display:block !important; }
+    body:not([data-view=page], .sheet) footer details { display:none; }
+    /* One chosen field as a sheet of paper (see fieldPaper). */
+    body[data-view=page] #sheet { display:none; } .sheet main > :not(#sheet, footer) { display:none !important; } .sheet #sheet, .sheet #sheet-map { display:block; } .sheet #sheet { font-size:8.8pt; line-height:1.28; } .sheet h1 { font-size:17pt; margin:2mm 0 0; }
+    .sheet p { margin:.8mm 0; max-width:none; } .sheet #version { display:none; } .sheet footer { line-height:1.28; } .sheet :is(.muted, details, summary, .key, thead td) { font-size:7.3pt; } .sheet :is(th, td) { padding-top:.4mm; padding-bottom:.4mm; } .sheet table { max-width:none; font-size:8.6pt; } .sheet .grade { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    .sheet h3 { font-size:12pt; margin:3mm 0 1mm; } .sheet summary { list-style:none; min-height:0 !important; padding:0 !important; } #sheet-top { font-size:7.8pt; overflow-wrap:anywhere; }
+  }
+  @media (max-width:860px) {
+    .top, body[data-view=page] .top { grid-template-columns:minmax(0,1fr); gap:24px; padding-top:20px; } #start { padding-top:0; }
+    .mapside { position:static; } #map, body[data-view=page] #map { height:min(56vh, 440px); min-height:300px; }
+    #soils { grid-template-columns:minmax(0,1fr); } section { margin-top:36px; }
+    .maplibregl-ctrl-group button { width:40px; height:40px; }
+    .lag-pop { position:fixed; inset:116px 12px 12px; width:auto; max-height:none !important; }
+  }
+  @media (max-width:560px) { .fields { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body data-view="start">
+<header><div><a href="#">Landskifte</a> <span class="beta">Beta</span>
+  <nav aria-label="Visning"><a href="#" id="tab-land">Min jord</a><a href="#overblik" id="tab-overview">Kommune og rådgiver</a></nav></div></header>
+<main>
+  <p id="error" role="alert" hidden></p>
+
+  <div class="top"><div>
+  <div id="start">
+    <h1>Find din jord</h1>
+    <p>Se, om CO₂-afgiften kan ramme den, og hvad et vådområde, ny skov eller ekstensivering kan give.</p>
+    <div class="find">
+      <label for="q" id="q-label">Matrikelnummer og sted</label>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Henter matrikler …" disabled
+        role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list">
+      <ul id="hits" class="hits" role="listbox" aria-label="Forslag" hidden></ul>
+    </div>
+    <p class="muted">Holbæk og Odsherred. Du kan også zoome ind og klikke på jorden på kortet.</p>
+  </div>
+
+  <div id="page" hidden>
+    <p class="noprint"><a href="#" class="back">← Find anden jord</a></p>
+    <h1 id="name" tabindex="-1"></h1>
+    <p id="facts"></p>
+    <ul id="chips" class="chips" aria-label="Valgte matrikler"></ul>
+    <div class="paper" id="paper-top"></div>
+    <figure class="paper" id="paper-map"><img alt="Kort over den valgte jord"><figcaption><div class="legend"></div><p class="muted"></p></figcaption></figure>
+    <div id="answers" aria-live="polite"></div>
+  </div>
+
+  <div id="overview" hidden>
+    <h1 id="overview-title" tabindex="-1">Overblik over området</h1>
+    <p class="muted">For kommuner, lokale treparter og rådgivere.</p>
+    <div id="areas" class="areas" role="group" aria-label="Kommune"></div>
+    <nav id="tabs" class="tabs" aria-label="Overblik"></nav>
+    <div id="pane-fields" hidden>
+    <p class="muted" id="score-wait">Henter marker …</p>
+    <section id="scores" hidden>
+      <h2 id="score-title">Marker</h2>
+      <div id="score-modes" class="areas" role="group" aria-label="Hvad kan markerne blive til?"></div>
+      <div id="score-lists" class="areas" role="group" aria-label="Vis som" hidden></div>
+      <p id="score-intro"></p>
+      <p class="muted" id="score-caveat">Et tidligt skøn ud fra åbne data, ikke en vurdering af den enkelte landmand. Ingen har efterprøvet det i marken endnu.</p>
+      <label class="check"><input type="checkbox" id="score-on" checked> Vis på kortet</label>
+      <div id="grades" class="grades" role="group" aria-label="Marker, der vises"></div>
+      <div id="score-detail" class="soil" hidden></div>
+      <div id="score-first"><label for="score-sort">Vis først</label>
+      <select id="score-sort"></select></div>
+      <p class="muted" id="score-sum" aria-live="polite"></p>
+      <table id="score-list"><thead></thead><tbody></tbody></table>
+      <button type="button" class="copy" id="score-more">Vis flere</button>
+      <details><summary>Sådan regner vi</summary><p class="muted" id="score-how"></p></details>
+    </section>
+    </div>
+    <section id="pane-parcels" hidden>
+      <h2><label for="metric">Fremhæv matrikler</label></h2>
+      <p>Vælg, hvad du leder efter. Så farver kortet de matrikler, hvor det dækker mindst den andel, du vælger.</p>
+      <select id="metric"><option value="">Ingen</option></select>
+      <div id="limit" hidden>
+        <input type="range" id="share" min="0.05" max="1" step="0.05" aria-label="Mindste andel af matriklen">
+        <p class="muted" id="count" aria-live="polite"></p>
+      </div>
+    </section>
+    <section id="pane-totals" hidden>
+      <h2>Samlet areal</h2>
+      <table id="summary"><thead><tr><th scope="col">Areal</th><td>Hektar</td><td>Andel</td><td>Matrikler</td></tr></thead><tbody></tbody></table>
+      <p class="muted" id="floor"></p>
+      <p id="monitor" hidden></p>
+    </section>
+  </div>
+
+  </div>
+  <div class="mapside">
+    <div id="map" role="region" aria-label="Kort"></div>
+    <div class="legend" id="score-legend" hidden></div>
+    <div class="legend" id="legend"></div>
+    <p class="muted" id="hint" hidden>Har du mere jord? Klik på den på kortet for at tage den med.</p>
+  </div>
+  </div>
+
+  <div id="below" hidden>
+    <section id="compare" hidden>
+      <h2>Hvad kan bedst betale sig?</h2>
+      <p class="muted noprint">Skriv, hvad jorden giver dig i dag. Så regner vi på forskellen. Tallene bliver i din browser og sendes ikke til os.</p>
+      <div class="fields">
+        <div class="field"><label for="now">Din indtjening nu, med arealstøtte (kr. pr. ha om året)</label><input id="now" inputmode="decimal" autocomplete="off"></div>
+        <div class="field"><label for="years">Regn over <strong id="years-out"></strong></label><input type="range" id="years" min="5" max="30" step="5" value="20"></div>
+      </div>
+      <details class="noprint"><summary>Ret flere tal</summary><div class="fields">
+        <div class="field"><label for="wet-now">Indtjening nu på den kulstofrige eller våde jord, hvis den er anderledes (kr. pr. ha om året)</label><input id="wet-now" inputmode="decimal" autocomplete="off"></div>
+        <div class="field"><label for="wet-use">Brugen af den jord i 2017–2021</label><select id="wet-use"><option value="">Ved ikke</option><option value="1">Omdrift</option><option value="0">Permanent græs</option></select></div>
+        <div class="field"><label for="wet-after">Indtjening på et vådområde, fx afgræsning (kr. pr. ha om året)</label><input id="wet-after" inputmode="decimal" autocomplete="off" value="0"></div>
+        <div class="field"><label for="ext-use">Brugen af den udpegede jord i 2022–2024</label><select id="ext-use"><option value="">Ved ikke</option><option value="1">Omdrift mindst ét år</option><option value="0">Permanent græs</option></select></div>
+        <div class="field"><label for="ext-after">Indtjening efter ekstensivering, fx høslæt eller afgræsning (kr. pr. ha om året)</label><input id="ext-after" inputmode="decimal" autocomplete="off" value="0"></div>
+        <div class="field"><label for="dry-kind">Slags skov</label><select id="dry-kind"><option value="0">Almindelig</option><option value="1">Urørt</option></select></div>
+        <div class="field"><label for="dry-after">Indtjening på skoven, fx jagtleje (kr. pr. ha om året)</label><input id="dry-after" inputmode="decimal" autocomplete="off" value="0"></div>
+        <div class="field"><label for="dry-cost">Plantning og hegn, én gang (kr. pr. ha)</label><input id="dry-cost" inputmode="decimal" autocomplete="off"></div>
+      </div></details>
+      <p class="paper muted" id="paper-values"></p>
+      <div id="soils" aria-live="polite"></div>
+      <details><summary>Det er ikke regnet med</summary><p class="muted" id="limits"></p></details>
+    </section>
+    <section id="next" hidden><h2>Næste skridt</h2><ul id="steps" class="says"></ul></section>
+    <section><h2>Mere om jorden</h2><div class="paper" id="paper-land"></div><div id="more"></div></section>
+    <p class="noprint"><button type="button" class="copy" id="link">Kopiér link</button><button type="button" class="copy" id="print">Udskriv eller gem som PDF</button></p>
+  </div>
+
+  <div class="paper" id="sheet">
+    <div id="sheet-top"></div>
+    <h1 id="sheet-name"></h1>
+    <figure class="paper" id="sheet-map"><img alt="Kort over den valgte mark"><figcaption><div class="legend"></div><p class="muted"></p></figcaption></figure>
+    <div id="sheet-text"></div>
+  </div>
+
+  <footer>
+    <p class="muted">Kortet er vejledende og kan ikke bruges til at afgøre, om du kan få tilskud eller skal betale afgift.</p>
+    <details class="noprint">
+      <summary>Om kortet og kilder</summary>
+      <p class="muted">Tallene er beregnet for hver matrikel ud fra offentlige kort. Kortet viser ingen ejere.
+        Matrikelgrænser er ikke opmålt til kortets formål.</p>
+      <p class="muted" id="credits"></p>
+      <p class="muted" id="version"></p>
+    </details>
+    <p class="muted noprint"><a href="privatliv.html">Privatliv og kontakt</a></p>
+  </footer>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const num = (v, d = 0) => v.toLocaleString("da-DK", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (v) => v < 0.01 ? "under 1 %" : `${num(v * 100)} %`;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+let ejerlav = {};   // code -> name, from meta.json
+const place = (p) => ejerlav[p.ejerlav] || `ejerlav ${p.ejerlav}`;
+async function copyLink(b) {
+  const was = b.dataset.was = b.dataset.was || b.textContent;
+  try { await navigator.clipboard.writeText(location.href); b.textContent = "Linket er kopieret"; } catch (_) { b.textContent = "Kopiér adressen øverst i browseren"; }
+  setTimeout(() => { b.textContent = was; }, 3000);
+}
+const fail = (msg) => { $("error").textContent = msg; $("error").hidden = false; };
+
+// Basemaps, as on the Lavland map. The aerial photo is keyless and is only fetched when chosen.
+const BASES = {
+  map: { label: "Kort", thumb: "linear-gradient(135deg, #e9e8e3 0 55%, #c9d7e6 55%)", style: "https://tiles.openfreemap.org/styles/positron" },
+  streets: { label: "Gadekort", thumb: "linear-gradient(135deg, #f3efe6 0 40%, #f6c86b 40% 48%, #dfe9d2 48% 70%, #aacbe8 70%)", style: "https://tiles.openfreemap.org/styles/liberty" },
+  aerial: { label: "Luftfoto", thumb: "linear-gradient(135deg, #3f5a3a 0 35%, #6e7f4e 35% 60%, #2d4c63 60%)", style: { version: 8,
+    sources: { aerial: { type: "raster", tileSize: 256, maxzoom: 19, tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+      attribution: "Luftfoto © Esri, Maxar, Earthstar Geographics, and the GIS User Community" } },
+    layers: [{ id: "aerial", type: "raster", source: "aerial" }] } },
+};
+let base = "map";
+try { const saved = localStorage.getItem("landskifte.basemap"); if (Object.hasOwn(BASES, saved)) base = saved; } catch (_) {}
+// Line colours: [on the maps, on the darker aerial photo].
+const LINES = { kommune: ["#1c221b", "#fff"], parcels: ["#2b2f2a", "#fff"], selected: ["#000", "#ffe14d"] };
+const lineColor = (id) => LINES[id][base === "aerial" ? 1 : 0];
+
+const map = new maplibregl.Map({ container: "map", style: BASES[base].style,
+  bounds: [[11.25, 55.55], [11.9, 56.0]], attributionControl: { compact: true },
+  cooperativeGestures: matchMedia("(pointer: coarse)").matches,   // one finger scrolls the page, two move the map
+  locale: { "NavigationControl.ZoomIn": "Zoom ind", "NavigationControl.ZoomOut": "Zoom ud",
+    "CooperativeGesturesHandler.MobileHelpText": "Brug to fingre til at flytte kortet" } });
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+const loaded = new Promise((ok) => map.once("load", ok));
+const get = async (url) => { const r = await fetch(url, url.includes("meta") ? { cache: "no-cache" } : {}); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); };
+
+// Swap the basemap under our own layers, which keep their data, order, filters and visibility.
+async function setBase(next, own) {
+  const before = base; base = next; own.sync();
+  try {
+    const style = typeof BASES[next].style === "string" ? await get(BASES[next].style) : BASES[next].style;
+    if (base !== next) return;   // another choice was made while this one loaded
+    map.setStyle(style, { transformStyle: (prev, s) => ({ ...s,
+      sources: { ...s.sources, ...Object.fromEntries(Object.entries(prev.sources).filter(([id]) => own.sources.has(id))) },
+      layers: [...s.layers, ...prev.layers.filter((l) => own.sources.has(l.source)).map((l) =>
+        LINES[l.id] ? { ...l, paint: { ...l.paint, "line-color": lineColor(l.id) } } : l)] }) });
+    try { localStorage.setItem("landskifte.basemap", next); } catch (_) {}
+  } catch (e) {
+    console.error(e);
+    if (base === next) { base = before; own.sync(); fail("Baggrundskortet kunne ikke hentes. Prøv igen."); }
+  }
+}
+
+// A button under the zoom buttons that opens the choice of basemap.
+class BasemapControl {
+  constructor(sources) { this.sources = sources; }
+  onAdd() {
+    const wrap = el("div", null, "maplibregl-ctrl bm"), group = el("div", null, "maplibregl-ctrl-group"), btn = el("button", null, "bm-btn"), pop = el("div", null, "bm-pop");
+    btn.type = "button"; btn.title = "Baggrundskort"; btn.setAttribute("aria-label", "Baggrundskort"); btn.setAttribute("aria-haspopup", "menu");
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12 9.5 5 9.5-5"/><path d="m2.5 16 9.5 5 9.5-5"/></svg>';
+    pop.setAttribute("role", "menu"); pop.setAttribute("aria-label", "Baggrundskort");
+    const title = el("strong", "Baggrundskort"); title.setAttribute("aria-hidden", "true"); pop.append(title);
+    const open = (on) => { pop.hidden = !on; btn.setAttribute("aria-expanded", String(on)); };
+    const items = Object.entries(BASES).map(([id, b]) => {
+      const i = el("button"), t = el("span", null, "thumb"); t.style.background = b.thumb;
+      i.type = "button"; i.tabIndex = -1; i.dataset.base = id; i.setAttribute("role", "menuitemradio"); i.append(t, b.label);
+      i.addEventListener("click", () => { open(false); btn.focus(); if (id !== base) setBase(id, this); });
+      return i;
+    });
+    pop.append(...items); group.append(btn); wrap.append(group, pop);
+    this.sync = () => items.forEach((i) => i.setAttribute("aria-checked", String(i.dataset.base === base)));
+    this.sync(); open(false);
+    const current = () => items.find((i) => i.dataset.base === base).focus();
+    btn.addEventListener("click", (e) => { open(pop.hidden); if (!pop.hidden && e.detail === 0) current(); });
+    wrap.addEventListener("keydown", (e) => {
+      const at = items.indexOf(document.activeElement), step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+      if (step) { e.preventDefault(); if (pop.hidden || at < 0) { open(true); current(); } else items[(at + step + items.length) % items.length].focus(); }
+      else if (e.key === "Escape" && !pop.hidden) { open(false); btn.focus(); }
+      else if (e.key === "Tab") open(false);
+    });
+    this.outside = (e) => { if (!wrap.contains(e.target)) open(false); };
+    document.addEventListener("pointerdown", this.outside);
+    return this.wrap = wrap;
+  }
+  onRemove() { document.removeEventListener("pointerdown", this.outside); this.wrap.remove(); }
+}
+
+// "12a grevinge" -> parcels whose number starts with 12a and whose ejerlav has every other word.
+// An exact number comes first, then an ejerlav that
+// begins with the words. Runs on the loaded parcels: nothing typed leaves the browser.
+const plain = (s) => String(s).toLocaleLowerCase("da-DK").normalize("NFC");
+function findParcels(parcels, text, max) {
+  const words = plain(text).replace(/matr\.?\s*(nr\.?)?/g, " ").replace(/(\d)\s+([a-zæøå]{1,3})(?=\s|,|$)/, "$1$2").split(/[\s,]+/).filter(Boolean);
+  const nr = words.find((w) => /^\d/.test(w)), rest = words.filter((w) => w !== nr);
+  if (!nr && !rest.some((w) => w.length > 1)) return { hits: [], more: 0 };
+  const all = parcels.filter((p) => (!nr || plain(p.matr).startsWith(nr)) && rest.every((w) => plain(place(p)).includes(w)));
+  const order = new Intl.Collator("da-DK", { numeric: true }).compare;
+  const rank = (p) => (plain(p.matr) === nr ? 2 : 0) + (rest.length && plain(place(p)).startsWith(rest[0]) ? 1 : 0);
+  all.sort((a, b) => rank(b) - rank(a) || order(a.matr, b.matr) || order(place(a), place(b)));
+  return { hits: all.slice(0, max), more: Math.max(0, all.length - max) };
+}
+
+// "ahlgade 1" -> addresses that have a word starting with each typed word; whole words and the start
+// of the address come first. ``rows`` = [address, parcel id, the address in small letters].
+function findAddresses(rows, text, max) {
+  const typed = plain(text).replace(/(\d)\s+([a-zæøå])(?=\s|,|$)/, "$1$2").split(/[\s,]+/).filter(Boolean);
+  if (!typed.some((w) => /^[a-zæøåéü]{2}/.test(w))) return { hits: [], more: 0 };
+  const start = typed.join(" "), found = [];
+  for (const [address, id, low] of rows) {
+    if (!typed.every((w) => low.startsWith(w) || low.includes(` ${w}`))) continue;
+    const words = low.split(/[\s,]+/);
+    found.push({ address, id, rank: typed.filter((w) => words.includes(w)).length + (low.replaceAll(",", "").startsWith(start) ? 1 : 0) });
+  }
+  const order = new Intl.Collator("da-DK", { numeric: true }).compare;
+  found.sort((a, b) => b.rank - a.rank || order(a.address, b.address));
+  return { hits: found.slice(0, max), more: Math.max(0, found.length - max) };
+}
+
+// ``addresses``: fetches the address list, or null on a map without one. Fetched when the box is first used.
+function searchBox(parcels, choose, addresses) {
+  const known = new Map(parcels.map((p) => [String(p.id), p])); let rows = [], asked = null;
+  const load = () => { if (!addresses || asked) return; asked = addresses().then((list) => { rows = list.map(([a, id]) => [a, id, plain(a)]); if (q.value.trim() && document.activeElement === q) show(); }).catch((e) => { console.error(e); asked = null; }); };
+  const q = $("q"), list = $("hits"); let hits = [], at = -1;
+  const mark = (i) => { at = i; [...list.querySelectorAll("[role=option]")].forEach((li, k) => li.setAttribute("aria-selected", String(k === i))); if (i < 0) q.removeAttribute("aria-activedescendant"); else q.setAttribute("aria-activedescendant", `hit-${i}`); };
+  const open = (on) => { list.hidden = !on; q.setAttribute("aria-expanded", String(on)); if (!on) mark(-1); };
+  const pick = (h) => { q.value = h.text; open(false); choose(h.parcel); };
+  const show = () => {
+    if (!q.value.trim()) { open(false); return; }
+    // A number first means a parcel, a word first an address; the other kind fills what is left of the 8.
+    const max = 8, a = findParcels(parcels, q.value, max), b = findAddresses(rows, q.value, max), number = /^\s*(matr|\d)/i.test(q.value);
+    const lots = a.hits.map((p) => ({ parcel: p, text: `${p.matr}, ${place(p)}`, kind: "Matrikel" }));
+    const homes = b.hits.map((h) => ({ parcel: known.get(h.id), text: h.address, kind: "Adresse" })).filter((h) => h.parcel);
+    hits = (number ? [...lots, ...homes] : [...homes, ...lots]).slice(0, max);
+    const found = { more: lots.length + a.more + homes.length + b.more - hits.length };
+    list.replaceChildren(...hits.map((h, i) => { const li = el("li", h.text); if (addresses) li.append(" ", el("span", h.kind, "muted")); li.id = `hit-${i}`; li.setAttribute("role", "option"); li.addEventListener("click", () => pick(h)); return li; }));
+    const note = !hits.length ? (addresses ? "Intet fundet. Skriv en adresse, fx Ahlgade 1, eller matrikelnummer og ejerlav, fx 12a Grevinge." : "Ingen matrikel fundet. Skriv nummer og ejerlav, fx 12a Grevinge.") : found.more ? `${num(found.more)} flere. Skriv mere for at finde den rigtige.` : "";
+    if (note) list.append(el("li", note, "muted info"));
+    open(true); mark(hits.length ? 0 : -1);
+  };
+  q.addEventListener("input", () => { load(); show(); });
+  q.addEventListener("focus", () => { load(); q.select(); });
+  q.addEventListener("keydown", (e) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (step && hits.length) { e.preventDefault(); if (list.hidden) show(); else mark((at + step + hits.length) % hits.length); }
+    else if (e.key === "Enter" && !list.hidden && at >= 0) { e.preventDefault(); pick(hits[at]); }
+    else if (e.key === "Escape") open(false);
+  });
+  document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".find")) open(false); });
+  if (addresses) $("q-label").textContent = "Adresse eller matrikelnummer";
+  q.disabled = false; q.placeholder = addresses ? "Fx Ahlgade 1 eller 12a Grevinge" : "Fx 12a Grevinge";
+}
+
+// Every number of the "Samlet areal" table, for this parcel; a layer that misses it shows 0.
+function numbersTable(meta, p) {
+  const t = el("table", null, "all"), head = el("tr"), body = el("tbody"), thead = el("thead");
+  const first = el("th", "Areal"); first.scope = "col";
+  head.append(first, el("td", "Hektar"), el("td", "Andel")); thead.append(head);
+  for (const n of meta.numbers) {
+    const v = p[n.metric], small = p[n.metric + "_small"];
+    const tr = el("tr", null, [n.part ? "part" : "", v == null && !small ? "none" : ""].join(" ").trim()), th = el("th", n.label); th.scope = "row";
+    tr.append(th, el("td", v != null ? num(v * p.ha, 2) : small ? `under ${num(meta.min_overlap_m2)} m²` : "0"), el("td", v != null ? pct(v) : small ? "" : "0 %"));
+    body.append(tr);
+  }
+  t.append(thead, body);
+  const d = el("details", null, "all"), columns = el("div"); columns.append(t);
+  d.append(el("summary", "Alle tal for matriklen"), columns, el("p", "Den samme jord kan være med på flere linjer, så tallene skal ikke lægges sammen.", "muted"), el("p", "Linjer, hvor tallet er 0, er ikke trykt.", "paper muted"));
+  return d;
+}
+
+// The numbers in words. A layer this edition does not show is not mentioned.
+function summary(meta, p) {
+  const has = (m) => meta.numbers.some((n) => n.metric === m);
+  const part = (m) => { const v = p[m]; return v ? meta.share_words.find((w) => v >= w.from).text : null; };
+  const big = (s) => s[0].toUpperCase() + s.slice(1), out = [];
+  const say = (m, yes, no) => { if (has(m)) { const x = part(m); if (x) out.push(yes(x)); else if (no) out.push(no); } };
+  say("field_block_share", (x) => `${big(x)} er landbrugsjord.`, "Matriklen er ikke registreret som landbrugsjord.");
+  say("forest_wanted_share", (x) => `${big(x)} ligger, hvor kommunen gerne vil have ny skov.`);
+  say("forest_unwanted_share", (x) => `${big(x)} ligger, hvor kommunen ikke ønsker ny skov.`);
+  if (has("forest_wanted_share") && !part("forest_wanted_share") && !part("forest_unwanted_share")) out.push("Kommuneplanen udpeger ikke jorden til hverken ønsket eller uønsket ny skov.");
+  say("lavbund_share", (x) => `Der er kulstofrig lavbund på ${x}, ifølge et beregnet kort.`);
+  say("protected_share", (x) => `${big(x)} er registreret som §3-natur eller Natura 2000.`);
+  say("project_share", (x) => `${big(x)} ligger i et projekt med tilsagn.`);
+  const ul = el("ul", null, "says"); ul.append(...out.map((s) => el("li", s))); return ul;
+}
+
+// The calculation: two separate choices for the picked parcels, over ``years``. The hectares, rates and
+// tax status come from the export; the income is the user's own and is never guessed. Pairs = [low, high].
+function compareLand(picked, v, g, t) {
+  const sum = (f) => picked.reduce((s, p) => s + f(p), 0), y = v.years, part = (p, m) => p[m] || 0;
+  const wet = sum((p) => part(p, "wetland_grant_share") * p.ha);
+  const dry = sum((p) => Math.max(0, part(p, "forest_grant_share") - part(p, "forest_grant_unwanted_share")) * p.ha);
+  // "maybe" (only under the wide reading of the 5 ha rule) counts in the high end only.
+  const taxed = (s, m) => sum((p) => (p.tax === s ? Math.min(part(p, m), part(p, "wetland_grant_share")) * p.ha : 0));
+  const sure = taxed("likely", "tax_area_share"), ha = [sure, sure + taxed("maybe", "tax_wide_share")];
+  const tax = ha.map((h, i) => h * t.tons_per_ha[i] * t.kr_per_ton);
+  // Extensification can cover the same land as the other two. The tax is left out: we do not know if it ends.
+  const x = g.extensify, high = x ? sum((p) => part(p, "ext_grant_high_share") * p.ha) : 0;
+  const ext = x ? Math.max(high, sum((p) => part(p, "ext_grant_share") * p.ha)) : 0;
+  const mix = x && ext ? [0, 1].map((i) => (high * x.high_kr[i] + (ext - high) * x.low_kr[i]) / ext) : [0, 0];
+  const out = { wet: { ha: wet, tax }, dry: { ha: dry, tax: [0, 0] }, ext: { ha: ext, high, tax: [0, 0] } };
+  const rates = v.use === null ? g.wetland_kr : [g.wetland_kr[v.use], g.wetland_kr[v.use]];
+  const kr = v.untouched ? g.forest_untouched_kr : g.forest_kr;
+  const mixed = v.extUse == null ? mix : [mix[v.extUse], mix[v.extUse]];
+  for (const [o, grant, cost, now, after, least] of [[out.wet, rates, 0, v.wetNow, v.wetAfter, g.min_ha], [out.dry, [kr, kr], v.dryCost || 0, v.dryNow, v.dryAfter, g.min_ha],
+    [out.ext, mixed, 0, v.dryNow, v.extAfter, x ? x.min_ha : Infinity]]) {
+    o.enough = o.ha >= least;
+    if (!o.enough) continue;
+    o.grant = grant.map((r) => r * o.ha); o.cost = cost * o.ha; o.after = (after || 0) * o.ha * y;
+    o.even = grant.map((r, i) => (r - cost) / y + o.tax[i] / o.ha + (after || 0));   // kr. per ha a year
+    if (now === null) continue;
+    o.now = now * o.ha * y;
+    o.keep = [o.now - o.tax[1] * y, o.now - o.tax[0] * y];
+    o.change = o.grant.map((r) => r - o.cost + o.after);
+    o.best = o.change[0] > o.keep[1] ? "change" : o.keep[0] > o.change[1] ? "keep" : "close";
+  }
+  return out;
+}
+
+const readKr = (id) => { const s = $(id).value.replace(/[.\s]/g, "").replace(",", "."); return s === "" || !Number.isFinite(Number(s)) ? null : Number(s); };
+const roundKr = (n) => { const s = Math.abs(n) >= 10000 ? 1000 : 100; return Math.round(n / s) * s || 0; };
+const span = ([a, b]) => roundKr(a) === roundKr(b) ? `${num(roundKr(a))} kr.` : `${num(roundKr(a))} til ${num(roundKr(b))} kr.`;
+
+// The three answers for the chosen parcels, as plain text (r = compareLand). ``yes`` = something to act on.
+// Kroner are for the chosen parcels; ``g`` and ``t`` are the rates from the export.
+function landAnswers(list, r, g, t) {
+  const some = (f) => list.some(f), ha = (p, m) => (p[m] || 0) * p.ha, most = (m) => Math.max(0, ...list.map((p) => p[m] || 0));
+  const law = "Loven er ikke vedtaget.", guess = `Beløbet er et skøn og gælder, hvis loven følger den politiske aftale. ${law}`;
+  const five = "Det afhænger af, hvordan grænsen på 5 ha bliver målt.";
+  const sure = some((p) => p.tax === "likely" && p.tax_area_share), wide = some((p) => (p.tax === "likely" || p.tax === "maybe") && p.tax_wide_share);
+  const exempt = some((p) => p.tax_project_share) ? "Noget af jorden ligger i et projekt, der er anlagt eller har tilsagn til etablering. Det kan give fritagelse." : "";
+  const tax = { title: "CO₂-afgift fra 2028", yes: true };
+  if (r.wet.tax[1] >= 50) Object.assign(tax, sure ? { big: `Det ser sådan ud: ${span(r.wet.tax)} om året`, text: `${guess} ${exempt}` }
+    : { big: `Måske: op til ${span([r.wet.tax[1], r.wet.tax[1]])} om året`, text: `${five} ${guess} ${exempt}` });
+  else if (exempt) Object.assign(tax, { yes: false, big: "Måske fritaget", text: `${exempt} ${law}` });
+  else if (sure || wide) Object.assign(tax, { big: "Måske", text: `${sure ? "Beløbet er meget lille." : five} ${law}` });
+  else if (some((p) => p.tax === "likely" || p.tax === "maybe")) Object.assign(tax, { yes: false, big: "Ikke på den valgte jord", text: `Men måske andre steder på ejendommen. ${law}` });
+  else Object.assign(tax, { yes: false, big: "Sandsynligvis ikke", text: `${some((p) => p.tax === "small") ? "Den kulstofrige landbrugsjord ser ud til at ligge under aftalens grænser." : "Kortet viser ingen kulstofrig landbrugsjord her."} ${law}` });
+
+  // Too little here, but perhaps not on the whole property.
+  const few = (o, whole) => ({ yes: false, big: `${num(o.ha, 1)} ha er for lidt alene`,
+    text: whole >= g.min_ha ? `Hele ejendommen ser ud til at have ${num(whole, 1)} ha. Tag resten af din jord med på kortet.` : `Under ${num(g.min_ha)} ha kræver, at naboer er med.` });
+  const wet = { title: "Vådområde", ...(r.wet.enough
+    ? { yes: true, big: `Muligt på ${num(r.wet.ha, 1)} ha: ${span(g.wetland_kr.map((k) => k * r.wet.ha))} i tilskud`, text: "Én gang, ikke hvert år. Det er ikke et tilsagn, og ofte skal naboerne være med." }
+    : r.wet.ha >= 0.05 ? few(r.wet, most("wet_ha")) : { yes: false, big: "Kortene peger ikke på egnet jord", text: "" }) };
+
+  const no = list.reduce((s, p) => s + ha(p, "forest_grant_unwanted_share"), 0);
+  const plan = no >= 0.05 ? `${num(no, 1)} ha${r.dry.ha >= 0.05 ? " mere" : ""} ligger, hvor kommunen ikke ønsker ny skov. Det kræver kommunens tilladelse, og vi regner derfor ikke på det.` : "";
+  const all = list.reduce((s, p) => s + ha(p, "forest_grant_share"), 0), first = list.reduce((s, p) => s + ha(p, "forest_grant_first_share"), 0) / (all || 1);
+  const queue = !g.forest_first || !all ? "" : first > 0.95 ? "Ansøgninger herfra behandles først, fordi oplandet har særligt stort behov for mindre kvælstof."
+    : first < 0.05 ? "Ansøgninger herfra kommer kun i betragtning, hvis der er penge tilbage, når de højest prioriterede oplande har fået." : "Kun en del af jorden ligger i et opland, hvor ansøgninger behandles først.";
+  const forest = { title: "Ny skov", yes: false };
+  if (r.dry.enough) Object.assign(forest, { yes: true, big: `Muligt på ${num(r.dry.ha, 1)} ha: ${span([g.forest_kr, g.forest_untouched_kr].map((k) => k * r.dry.ha))} i tilskud`, text: `Én gang, ikke hvert år. Mest for urørt skov. Det er ikke et tilsagn. ${queue} ${plan}` });
+  else if (r.dry.ha >= 0.05) { const f = few(r.dry, most("forest_ha")); Object.assign(forest, f, { text: `${f.text} ${plan}` }); }
+  else if (plan) Object.assign(forest, { big: "Kun med kommunens tilladelse", text: plan });
+  else if (some((p) => ha(p, "lavbund_field_block_share") >= 0.05)) Object.assign(forest, { big: "Ikke på kulstofrig jord", text: "Der gives ikke tilskud til skov på kulstofrig jord." });
+  else Object.assign(forest, { big: "Kortene peger ikke på egnet jord", text: "" });
+  if (!g.extensify) return { tax, wet, forest };
+  const e = g.extensify, ext = { title: "Permanent ekstensivering", yes: false };   // no: nothing to apply for now
+  if (r.ext.enough) Object.assign(ext, { big: `${num(r.ext.ha, 1)} ha er udpeget: ${span([0, 1].map((i) => e.high_kr[i] * r.ext.high + e.low_kr[i] * (r.ext.ha - r.ext.high)))} efter satserne i 2026`,
+    text: `Du beholder jorden, men må aldrig mere gøde, sprøjte eller pløje den. ${e.status}` });
+  else Object.assign(ext, r.ext.ha >= 0.05 ? { big: `${num(r.ext.ha, 1)} ha er for lidt alene`, text: `Der skal være mindst ${num(e.min_ha, 1)} ha i sammenhæng. ${e.status}` } : { big: "Jorden er ikke udpeget", text: "" });
+  return { tax, wet, forest, ext };
+}
+
+const details = (title, ...items) => { const d = el("details"); d.append(el("summary", title), ...items.filter(Boolean).map((x) => typeof x === "string" ? el("p", x, "muted") : x)); return d; };
+
+// The rules and doubts behind each answer, one click away from it.
+function answerNotes(list, g, t) {
+  const x = g.extensify, extSrc = el("p", null, "muted");
+  if (x) { const a = el("a", x.source.label); a.href = x.source.url; a.target = "_blank"; a.rel = "noopener"; extSrc.append(a); }
+  const p = list.length === 1 ? list[0] : {};   // totals for the whole property, for one parcel only
+  const kr = (a, b) => `${num(a)}–${num(b)} kr.`;
+  const src = el("p", null, "muted"); g.sources.forEach((s, i) => { const a = el("a", s.label); a.href = s.url; a.target = "_blank"; a.rel = "noopener"; src.append(i ? " · " : "", a); });
+  src.append(`. Satser kontrolleret ${new Date(g.checked).toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" })}.`);
+  // Conservation orders are cut away for forest only.
+  const unchecked = (first) => `Vi har ikke kontrolleret ${first}fortidsminder, servitutter, eksisterende skov, om jorden er dyrket hvert år, eller om der er penge tilbage i puljen. Styrelsen afgør, om du får tilskud. Skat er ikke medregnet.`;
+  const unknown = unchecked("fredninger, ");
+  return {
+    tax: details("Sådan er det beregnet",
+      p.tax_hi && `Hele ejendommen: ${num(p.tax_ha, 2)} ha kan blive omfattet, skønnet ${kr(p.tax_lo, p.tax_hi)} om året, hvis der ikke er fritagelse.`,
+      `Loven er ikke vedtaget. Vi bruger den politiske aftale fra 25. november 2026: ${num(t.kr_per_ton)} kr. pr. ton CO₂e (2022-priser), over 6 % kulstof, sammenhængende områder på mindst 5 ha og mindst ${num(t.min_property_ha, 1)} ha pr. ejendom.`,
+      `Udledningen pr. hektar er ikke fastlagt. Vi regner med ${num(t.tons_per_ha[0])}–${num(t.tons_per_ha[1])} ton om året.`,
+      "Kortet over kulstofrig jord er beregnet, ikke målt på din mark. Det rammer rigtigt ca. 7 ud af 10 gange. Staten vil også bruge et ekstra kort, der sorterer usikre områder fra. Det har vi ikke, så mindre jord end vist her kan ende med at få afgift. Jord uden for Holbæk og Odsherred er ikke talt med.",
+      "Vådlægning, permanent ekstensivering eller varige bindinger på arealet kan give fritagelse."),
+    wet: details("Regler og forbehold",
+      p.wet_hi && `Hele ejendommen: ${num(p.wet_ha, 2)} ha, ${kr(p.wet_lo, p.wet_hi)} i tilskud.`,
+      `Vådområde og lavbund: ${kr(...g.wetland_kr)} pr. ha efter brugen i 2017–2021. Mest for jord i omdrift, mindst for permanent græs. Naturarealer får mindre. Det kræver en forundersøgelse og et projekt, der bliver godkendt.`, unknown, src),
+    forest: details("Regler og forbehold",
+      p.forest_kr && `Hele ejendommen: ${num(p.forest_ha, 2)} ha, op til ${num(p.forest_kr)} kr. i tilskud, eller ${num(p.forest_kr_max)} kr. som urørt skov.`,
+      `Skov: ${num(g.forest_kr)} kr. pr. ha, eller ${num(g.forest_untouched_kr)} kr. som urørt skov. Mindst ${num(g.min_ha)} ha i sammenhæng, gerne sammen med naboer. Ikke på kulstofrig lavbund, muligt kvælstofvådområde, §3-natur, fredet jord eller jord med et fredningsforslag. Styrelsen kan gøre en undtagelse for fredet jord i særlige tilfælde.`, unchecked(""), src.cloneNode(true)),
+    ext: x && details("Regler og forbehold",
+      `Satser i 2026: ${kr(...x.high_kr)} pr. ha på kulstofrig jord og på jord med højt behov for mindre kvælstof og mulighed for vådområde. Ellers ${kr(...x.low_kr)} pr. ha. Mest for jord, der var i omdrift mindst ét år i 2022–2024, mindst for permanent græs.`,
+      "Mindst halvdelen af hver mark skal ligge i det udpegede. Vi regner på hektar, ikke på hele marker, så det endelige areal kan blive både større og mindre. §3-natur og jord i projekter med tilsagn er trukket fra.",
+      "Jorden må slås eller afgræsses. En servitut bliver tinglyst, og jorden skal senere kunne indgå i et vand- eller klimaprojekt. Regn ikke tilskuddet sammen med tilskud til vådområde eller skov på den samme jord.", unknown, extSrc),  };
+}
+
+// One choice, with a table: without an income only the income below which changing pays, never a verdict.
+function soilCard(title, o, name, change, y, note) {
+  const card = el("div", null, "soil"), says = el("p", null, "verdict"), neg = (x) => x.some(Boolean) ? [-x[1] * y, -x[0] * y] : null;
+  if (o.best) says.append({ change: `Med dine tal giver ${name.toLowerCase()} mest.`, keep: "Med dine tal giver det mest at fortsætte.", close: "Med dine tal er det for tæt til at afgøre." }[o.best]);
+  else if (o.even[1] <= 0) says.append("Tilskuddet dækker ikke udgifterne.");
+  else says.append(`${name} betaler sig, hvis du i dag tjener under `, el("strong", span(o.even)), " pr. ha om året.");
+  if (note) says.append(` ${note}`);
+  const rows = o.best ? [["Indtjening", [o.now, o.now], [o.after, o.after]], ["Afgift", neg(o.tax), null], ["Udgifter", null, o.cost ? [-o.cost, -o.cost] : null], ["Tilskud", null, o.grant], [`I alt efter ${y} år`, o.keep, o.change, "sum"]]
+    : [["Afgift om året", o.tax.some(Boolean) ? o.tax : null, null], ["Tilskud, én gang", null, o.grant]];
+  const table = el("table"), head = el("thead"), body = el("tbody"), tr = el("tr");
+  tr.append(el("td"), el("td", "Fortsæt"), el("td", change)); head.append(tr);
+  for (const [label, a, b, cls] of rows.filter((x) => x[1] || x[2])) { const row = el("tr", null, cls), th = el("th", label); th.scope = "row"; row.append(th, el("td", a ? span(a) : "–"), el("td", b ? span(b) : "–")); body.append(row); }
+  table.append(head, body); card.append(el("h3", `${title}: ${num(o.ha, 1)} ha`), says, table); return card;
+}
+
+// The page for the chosen parcels: the answers first, then the comparison, then the details.
+// Hectares, rates and tax status come from the export; the income is the user's own and is never guessed.
+// An edition that hides the tax or the grants has no answers, only the details.
+function showLand(meta, list, remove) {
+  const g = meta.grants, t = meta.tax_check, one = list.length === 1, parts = (p) => (p.project_share || 0) > (p.project_established_share || 0);
+  $("name").textContent = one ? `Matrikel ${list[0].matr}` : `${num(list.length)} matrikler`;
+  $("facts").textContent = `${one ? `${place(list[0])}. ` : ""}${num(list.reduce((s, p) => s + p.ha, 0), 1)} ha i ${[...new Set(list.map((p) => meta.areas.find((a) => a.code === p.kommune).name))].join(" og ")} Kommune`;
+  $("chips").hidden = one;
+  $("chips").replaceChildren(...list.map((p) => {
+    const li = el("li", `${p.matr}, ${place(p)}`), b = el("button", "✕"); b.type = "button"; b.setAttribute("aria-label", `Fjern ${p.matr}, ${place(p)}`);
+    b.addEventListener("click", () => remove(p.id)); li.append(b); return li;
+  }));
+  $("more").replaceChildren(...list.map((p) => {
+    const d = details(`${p.matr}, ${place(p)}`, `${num(p.ha, 2)} ha på kortet${p.reg_ha ? `, ${num(p.reg_ha, 2)} ha registreret` : ""}`, summary(meta, p), numbersTable(meta, p));
+    d.open = one; return d;
+  }));
+  $("more").className = one ? "" : "many";   // on paper many parcels are one table
+  if (!g || !t) return;
+  const y = Number($("years").value), now = readKr("now"), own = readKr("wet-now"), cost = readKr("dry-cost"), use = $("wet-use").value;
+  const r = compareLand(list, { years: y, use: use === "" ? null : Number(use), wetNow: own ?? now, wetAfter: readKr("wet-after"),
+    extUse: $("ext-use").value === "" ? null : Number($("ext-use").value), extAfter: readKr("ext-after"),
+    untouched: $("dry-kind").value === "1", dryNow: now, dryAfter: readKr("dry-after"), dryCost: cost }, g, t);
+  // Typing an income redraws the comparison only, so an opened note stays open.
+  const ids = list.map((p) => p.id).join();
+  if ($("answers").dataset.ids !== ids) {
+    const notes = answerNotes(list, g, t);
+    $("answers").replaceChildren(...Object.entries(landAnswers(list, r, g, t)).map(([k, a]) => {
+      const d = el("div", null, a.yes ? "answer" : "answer no"); d.append(el("h3", a.title), el("p", a.big, "big"));
+      if (a.text.trim()) d.append(el("p", a.text.trim())); d.append(notes[k]); return d;
+    }));
+    $("answers").dataset.ids = ids;
+  }
+  $("years-out").textContent = `${y} år`;
+  $("compare").hidden = !r.wet.enough && !r.dry.enough && !r.ext.enough;
+  $("soils").replaceChildren(...[
+    r.wet.enough && soilCard("Den kulstofrige eller våde jord", r.wet, "Et vådområde", "Vådområde", y),
+    r.dry.enough && soilCard("Jord, der kan få tilskud til skov", r.dry, "Skov", "Skov", y, cost === null && "Udgifter til plantning er ikke trukket fra."),
+    r.ext.enough && soilCard("Jord, der er udpeget til ekstensivering", r.ext, "Ekstensivering", "Ekstensivér", y, `${g.extensify.status} Det kan være den samme jord som ovenfor, så læg ikke tilskuddene sammen. En mulig fritagelse for CO₂-afgiften er ikke regnet med.`)].filter(Boolean));
+  $("next").hidden = false;
+  $("steps").replaceChildren(...[
+    list.some(parts) && "Der er givet tilsagn til at undersøge et projekt på noget af jorden. Spørg kommunen, om du kan komme med.",
+    r.wet.ha >= 0.05 && "Et vådområde kræver ofte, at naboerne er med. Kommunen kan sige, om det er realistisk.",
+    r.dry.enough && "Søg tilskud til skov, før du planter. Tjek fristen, og om der er penge i puljen.",
+    "Vis tallene til din konsulent, før du beslutter noget."].filter(Boolean).map((s) => el("li", s)));
+}
+
+// The sheet of paper: what the screen has in the map, the fields and closed notes, written out. Nothing new is calculated.
+function paperTop(meta) {
+  const day = (d) => new Date(d).toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" });
+  return [el("div", `Landskifte (beta). Udskrevet ${day(Date.now())}. Metode ${meta.methodology_version}, data hentet ${day(meta.observed_at)}.`), el("div", location.href),
+    el("strong", "Et skøn ud fra offentlige kort. Ikke rådgivning og ikke en afgørelse om tilskud eller afgift.")];
+}
+// One field: its details as on the screen, without what only works there (buttons, links) and without the property numbers.
+function fieldPaper(meta, f) {
+  $("sheet-top").replaceChildren(...paperTop(meta)); $("sheet-name").textContent = `Mark ved ${f.place}`;
+  const text = $("score-detail").cloneNode(true); text.querySelectorAll(".noprint, .linkish, details").forEach((n) => n.remove());
+  text.querySelectorAll('a[href^="#matrikel"]').forEach((a) => a.replaceWith(JSON.parse(f.lots).length === 1 ? "Matrikel" : "Matrikler"));
+  text.querySelectorAll("input").forEach((i) => i.replaceWith(i.value.trim() || "ikke oplyst")); text.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+  $("sheet-text").replaceChildren(...text.childNodes, el("p", $("score-caveat").textContent, "muted"), el("p", `Sådan regner vi: ${$("score-how").textContent}`, "muted"));
+}
+function paperText(meta, list) {
+  $("paper-top").replaceChildren(...paperTop(meta));
+  // Every assumption behind the comparison, typed or not.
+  $("paper-values").textContent = `Regnet med: ${[...$("compare").querySelectorAll(".field")].map((f) => { const i = f.querySelector("input, select"), text = f.querySelector("label").textContent;
+    return i.id === "years" ? text : `${text}: ${i.tagName === "SELECT" ? i.selectedOptions[0].text.toLowerCase() : i.value.trim() || "ikke oplyst"}`; }).join(". ")}.`;
+  const columns = [["lavbund_share", "Kulstofrig lavbund"], ["wetland_grant_share", "Muligt vådområde"], ["forest_grant_share", "Muligt skovtilskud"], ["project_share", "Projekt med tilsagn"]].filter(([m]) => meta.numbers.some((n) => n.metric === m));
+  const t = el("table"), row = (cells, tag) => { const tr = el("tr"); cells.forEach((c, i) => tr.append(el(i ? "td" : tag, c))); return tr; };
+  t.createTHead().append(row(["Matrikel (hektar)", "I alt", ...columns.map((c) => c[1])], "th"));
+  t.createTBody().append(...list.map((p) => row([`${p.matr}, ${place(p)}`, num(p.ha, 2), ...columns.map(([m]) => num((p[m] || 0) * p.ha, 2))], "th")));
+  $("paper-land").hidden = list.length === 1; $("paper-land").replaceChildren(t, el("p", "Den samme jord kan være med i flere kolonner, så læg dem ikke sammen. Muligt skovtilskud er også talt med, hvor kommunen ikke ønsker skov.", "muted"));
+}
+
+// The map as a picture: a map canvas prints empty, and a copied canvas prints cut off on sharp screens. ``crop`` = [x, y, width, height] in css pixels, or all of it.
+function paperMap(crop) {
+  map.redraw();   // its pixels can only be read right after it was drawn
+  const from = map.getCanvas(), k = from.width / from.clientWidth, [x, y, w, h] = (crop || [0, 0, from.clientWidth, from.clientHeight]).map((v) => Math.round(v * k));
+  const page = document.body.dataset.view === "page", figure = $(page ? "paper-map" : "sheet-map"), to = el("canvas"), img = figure.querySelector("img"); to.width = w; to.height = h; to.getContext("2d").drawImage(from, x, y, w, h, 0, 0, w, h); img.src = to.toDataURL();
+  figure.querySelector(".legend").replaceChildren(...[...($("score-legend").hidden ? [] : $("score-legend").children), ...$("legend").children].map((n) => n.cloneNode(true)));
+  const credit = document.querySelector("#map .maplibregl-ctrl-attrib-inner");
+  const edge = page ? `Den valgte jord har en ${base === "aerial" ? "gul" : "sort"} kant. ` : $("score-legend").hidden ? "" : "Den valgte mark har en tyk, gul kant. ";
+  figure.querySelector("p").textContent = `${edge}Matrikelgrænser er vejledende. Baggrundskort: ${credit ? credit.textContent : ""}`;
+  return img.decode();
+}
+
+// The print button first moves the map to the land and draws it sharper, then puts it back.
+async function paperPhoto(box, maxZoom) {
+  const at = { center: map.getCenter(), zoom: map.getZoom() }, ratio = map.getPixelRatio(), { clientWidth: W, clientHeight: H } = $("map");
+  const w = Math.min(W, H * 2.2), h = w / 2.2, crop = [(W - w) / 2, (H - h) / 2, w, h];
+  try {
+    map.setPixelRatio(Math.max(2, ratio));
+    map.fitBounds(box, { padding: { left: crop[0] + 20, right: crop[0] + 20, top: crop[1] + 20, bottom: crop[1] + 20 }, maxZoom, duration: 0 });
+    await Promise.race([new Promise((ok) => map.once("idle", ok)), new Promise((ok) => setTimeout(ok, 8000))]);
+    await paperMap(crop);
+  } finally { map.setPixelRatio(ratio); map.jumpTo(at); }
+}
+
+// "Kortlag": every layer with its legend and note, in the groups of map.yaml, in a panel on the map.
+class LayerControl {
+  constructor(meta, setLayer) { this.meta = meta; this.setLayer = setLayer; }
+  onAdd() {
+    const wrap = el("div", null, "maplibregl-ctrl lag"), btn = el("button", "Kortlag"), pop = el("div", null, "lag-pop"), close = el("button", "✕", "close");
+    btn.type = close.type = "button"; close.setAttribute("aria-label", "Luk kortlag"); pop.id = "lag-pop"; btn.setAttribute("aria-controls", pop.id);
+    pop.setAttribute("role", "region"); pop.setAttribute("aria-label", "Kortlag"); pop.append(close, el("h2", "Kortlag"));
+    const open = (on) => { pop.hidden = !on; btn.setAttribute("aria-expanded", String(on)); pop.style.maxHeight = `${$("map").clientHeight - 20}px`; };
+    btn.addEventListener("click", () => { open(true); close.focus(); });
+    close.addEventListener("click", () => { open(false); btn.focus(); });
+    wrap.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) { open(false); btn.focus(); } });
+    const sw = (color) => { const s = el("span", null, "sw"); s.style.background = color; return s; }, on = new Set(this.meta.layers.filter((x) => x.visible));
+    const key = (color, text) => { const k = el("div", null, "key"); k.append(sw(color), el("span", text)); return k; };
+    const legend = this.legend = () => $("legend").replaceChildren(...this.meta.layers.filter((x) => on.has(x) && !(document.body.dataset.scores && x.source === "forest_plan"))
+      .flatMap((x) => (x.classes || [{ label: x.label, color: x.color }]).map((k) => key(k.color, x.classes && x.legend ? `${x.legend}: ${k.label}` : k.label))));
+    for (const group of new Set(this.meta.layers.map((x) => x.group))) {
+      if (group) pop.append(el("h3", group));
+      for (const x of this.meta.layers.filter((l) => l.group === group)) {
+        const d = el("div", null, "layer"), l = el("label"), c = el("input"), more = el("div", null, "more");
+        c.type = "checkbox"; c.checked = on.has(x); l.append(c); if (x.color) l.append(sw(x.color)); l.append(el("span", x.label));
+        more.hidden = !c.checked; more.append(...(x.classes || []).map((k) => key(k.color, k.label))); if (x.note) more.append(el("p", x.note, "muted"));
+        d.append(l); if (more.childNodes.length) d.append(more); pop.append(d);
+        c.addEventListener("change", () => { more.hidden = !c.checked; if (c.checked) on.add(x); else on.delete(x); legend(); this.setLayer(x, c.checked).catch(() => fail("Laget kunne ikke hentes. Prøv igen.")); });
+      }
+    }
+    legend(); open(false); wrap.append(btn, pop);
+    this.outside = (e) => { if (!wrap.contains(e.target)) open(false); };
+    document.addEventListener("pointerdown", this.outside);
+    return this.wrap = wrap;
+  }
+  onRemove() { document.removeEventListener("pointerdown", this.outside); this.wrap.remove(); }
+}
+
+// The field scores in the overview (L-22): map, list and one field's numbers. ``f`` = one field's properties.
+const GRADES = { A: "#083f21", B: "#185833", C: "#2c6f46", D: "#43845a", E: "#5d976f", F: "#78a884", G: "#93b99a" };
+// Forest has no grade: only what the kommune's plan and the grant rules say about the field.
+const FOREST = {
+  wanted: { color: "#14663a", name: "Skov ønsket", text: "Kommunen ønsker skov her." },
+  open: { color: "#5a93e0", name: "Ingen skovplan", text: "Kommunens plan siger hverken ja eller nej til skov her." },
+  unwanted: { color: "#d97b2b", name: "Skov uønsket", text: "Kommunen ønsker ikke skov her. Det kræver kommunens tilladelse." },
+  none: { color: "#a8ada5", name: "Ikke jord til skov", text: "Marken har næsten ingen jord, der kan få skovtilskud. Den er kulstofrig, våd, beskyttet, fredet eller med i et projekt, eller der er under 1 ha i sammenhæng, også når nabojorden tælles med." },
+};
+// Without letters (the public site, `public_grades` in score.yaml): neutral steps of 20 points.
+const BANDS = [["80", "80–100", GRADES.A], ["60", "60–79", GRADES.C], ["40", "40–59", GRADES.D], ["20", "20–39", GRADES.F], ["0", "0–19", "#b7d3ba"]].map(([k, name, color]) => ({ k, name, color }));
+// Land that is mostly protected nature already: shown apart, off at first, without points.
+const PROTECTED = { k: "P", color: "#4a7fb5", name: "Beskyttet natur" };
+const ADVICE = { talk: "Tag en snak", maybe: "Måske", leave: "Lad være" };
+const gradeBadge = (g) => { const b = el("span", g, "grade"); b.style.background = "EFG".includes(g) ? "#4c5a52" : GRADES[g]; return b; };
+const swatch = (color) => { const s = el("span", null, "sw"); s.style.background = color; return s; };
+const lossText = (f) => f.loss_high <= 0 ? "Vi regner ikke med tabt indtjening." : `Tabt indtjening: ${f.loss_low < f.loss_high ? `${num(Math.max(0, f.loss_low))}–` : ""}${num(f.loss_high)} kr. pr. ha om året.`;
+// The two questions the overview answers per field. ``key``: the property with the group a field is in.
+const SCORE_MODES = {
+  wet: { name: "Vådområde", key: "grade", on: "ABCD", groups: [...Object.entries(GRADES).map(([k, color]) => ({ k, color, name: k })), PROTECTED],
+    title: "Marker, der kan blive vådområde",
+    intro: "Hver mark får en karakter fra A til G for, om det er værd at tage en snak om et vådområde. A er bedst. Marker med næsten ingen kulstofrig jord eller mulighed for vådområde får ingen karakter. Jord, der mest er beskyttet natur i forvejen, vises for sig.",
+    plain: "Hver mark får 0 til 100 point ud fra gevinsten for klima, vand og natur og økonomien for landmanden. Marker med næsten ingen kulstofrig jord eller mulighed for vådområde får ingen point. Jord, der mest er beskyttet natur i forvejen, vises for sig.",
+    sorts: { score: "Flest point", g_ha: "Største samlede område", benefit: "Størst gevinst for klima, vand og natur", ease: "Bedst økonomi for landmanden", ha: "Største mark" },
+    head: ["Mark", "Point", "Hektar", "Samlet område, ha"], cells: (f) => [f.apart ? "–" : num(f.score), num(f.ha, 1), f.g_fields > 1 ? num(f.g_ha) : "–"],
+    how: "Pointene er kvadratroden af gevinst gange økonomi. Gevinst er kulstof (40 %), vand (40 %) og natur (20 %). Økonomi sammenligner engangsbetalingen med den tabte indtjening over 20 år. Bindingen er varig, så hver mark viser også pointene, hvis tabet varer for altid. Indtjeningen er et landsgennemsnit for afgrøden. Foder og brak regnes med et tab på mindst 2.574 kr. pr. ha om året, hvad jorden koster. Betalingen følger brugen i 2017–2021. Permanent græs, også brak på gammelt græs, får færre point for kulstof og vand, fordi jorden er vådere og gødes mindre i forvejen. Ikke medregnet: hvad jorden er værd bagefter, skat, jord til gylle, økologi og CO₂-afgiften. Under 10 % kulstofrig jord og mulighed for vådområde giver ingen point. Marker under 1 ha er kun med, når de ligger op ad anden egnet jord. Afgrøder uden tal og marker, der allerede er i et projekt, er ikke med." },
+  forest: { name: "Skov", key: "forest", on: ["wanted", "open"], groups: Object.entries(FOREST).map(([k, x]) => ({ k, ...x })),
+    title: "Marker, der kan blive skov",
+    intro: "Her er ingen point. Kortet viser, hvad kommunens plan siger om skov, og hvor der er jord nok til skovtilskud.",
+    sorts: { place: "Efter sted", forest_ha: "Mest jord, der kan få tilskud", ha: "Største mark" },
+    head: ["Mark", "Hektar til skov", "Hektar i alt"], cells: (f) => [num(f.forest_ha, 1), num(f.ha, 1)],
+    how: "Jord, der kan få skovtilskud, er marken uden kulstofrig lavbund, mulige vådområder, beskyttet natur, fredet jord, fredningsforslag og projekter med tilsagn. Der skal være mindst 1 ha i sammenhæng, men det må gå på tværs af marker og ejendomme. Planens svar er det, der dækker mindst halvdelen af den jord. Kortet siger ikke, om skov kan betale sig, eller om jorden egner sig til træer. Små marker, afgrøder uden tal og marker, der allerede er i et projekt, er ikke med." },
+};
+const farText = (m) => m < 1 ? "rører marken" : m < 1000 ? `${num(m)} m væk` : `${num(m / 1000, 1)} km væk`;
+function areaText(f) {
+  if (f.g_fields == null) return null;
+  const many = f.g_fields > 1;
+  const nature = f.g_nature_ha > 0 ? ` ${many ? `${num(f.g_nature_ha)} ha af det ligger` : "Marken ligger"} lige op ad beskyttet natur, som et vådområde kan udvide.` : "";
+  return (many ? `Marken er en del af et samlet område på ${num(f.g_fields)} egnede marker og ${num(f.g_ha)} ha (orange kant på kortet). Det er en fordel, for ét projekt kan dække det hele. Området ligger på ${f.g_properties === 1 ? "1 ejendom" : `${num(f.g_properties)} ejendomme`}.`
+    : "Der er ingen egnede nabomarker, så det bliver nok et lille projekt for sig selv.") + nature;
+}
+// Facts about forest on one field, without points or a verdict. The farmer's own figure stays in the browser and is kept from field to field.
+let ownIncome = "";
+function forestFacts(f, s, table) {
+  const rows = [["Jord, der kan få skovtilskud", `${num(f.forest_ha, 1)} af ${num(f.ha, 1)} ha`]], c = s.compensation, some = f.forest !== "none";
+  if (some) rows.push(["Kommunens plan", { wanted: "Skov er ønsket", open: "Siger hverken ja eller nej", unwanted: "Skov er uønsket. Det kræver kommunens tilladelse" }[f.forest]]);
+  if (some && f.forest_first !== undefined) rows.push(["Kommer ansøgningen først?", f.forest_first ? "Ja, oplandet har særligt stort behov for mindre kvælstof" : "Nej, kun hvis der er penge tilbage"]);
+  if (f.drinking !== undefined) rows.push([`Ligger i et drikkevandsområde${s.lookup ? " (kun på din computer)" : ""}`, f.drinking ? `${num(f.drinking)} % af marken` : "Nej"]);
+  if (some) {
+    const input = el("input"), src = el("a", c.source.label); input.id = "own-income"; input.inputMode = "decimal"; input.autocomplete = "off"; input.value = ownIncome; input.addEventListener("input", () => { ownIncome = input.value; });
+    const label = el("label", "Din egen indtjening på marken, kr. pr. ha om året"); label.htmlFor = input.id; src.href = c.source.url; src.target = "_blank"; src.rel = "noopener";
+    rows.push(["Tilskuddets del for tabt indtjening", `Svarer til ${num(c.kr_ha_year)} kr. pr. ha om året`], [label, input]);
+    const note = el("p", `${num(c.kr_ha)} kr. af tilskuddet er for tabt indtjening, regnet som et tab for altid med ${num(c.rate * 100)} % i rente (`, "muted"); note.append(src, "). Beløbet er det samme for al jord. Sammenlign med dit eget tal. Det bliver i din browser.");
+    const box = el("div"); box.append(table(rows), note); box.firstChild.className = "says-table"; return box;
+  }
+  const t = table(rows); t.className = "says-table"; return t;
+}
+function fieldDetail(f, all, s, mode, grants) {
+  const out = [], p = (t, cls) => { const e = el("p", t, cls); out.push(e); return e; };
+  const table = (rows, first) => { const t = el("table"), b = t.createTBody();
+    if (first) { const r = t.createTHead().insertRow(); first.forEach((x, i) => r.append(el(i ? "td" : "th", x))); }
+    for (const r of rows) { const tr = b.insertRow(); r.forEach((x, i) => { const c = el(i ? "td" : "th"); c.append(x); tr.append(c); }); } return t; };
+  const head = el("h3"), wet = mode === "wet", forest = FOREST[f.forest]; out.push(head);
+  if (!wet) head.append(swatch(forest.color), ` ${forest.name}`);
+  else if (f.apart) head.append(swatch(PROTECTED.color), " Allerede beskyttet natur");
+  else if (f.graded) head.append(...(s.labels ? [gradeBadge(f.grade), ` ${ADVICE[s.labels[f.grade]]}: `] : []), `${num(f.score)} af 100 point`);
+  else head.append("Egner sig ikke til vådområde");
+  p(`${f.crop}, ${num(f.ha, 1)} ha, ${f.place}`);
+  if (wet && f.graded) {
+    out.push(table([["Gevinst for klima, vand og natur", num(f.benefit)],
+      [`Kulstof: ${num(f.over12)} % meget kulstofrig og ${num(f.c6_12)} % kulstofrig jord`, num(f.carbon)],
+      [`Vand: ${num(f.wet)} % kan blive vådområde. Jorden fjerner ${num(f.retention)} % af kvælstoffet før kysten${f.bnbo ? `. ${num(f.bnbo)} % ligger nær en drikkevandsboring` : ""}${f.need_high && f.wet ? ". Vandet løber til et kystområde med særligt stort behov for mindre kvælstof, og det giver ekstra point (vores valg)" : ""}`, num(f.water)],
+      [`Natur: Natura 2000 ${farText(f.n2000_m)}, beskyttet natur ${farText(f.p3_m)}`, num(f.nature)],
+      ["Økonomi for landmanden (50 = betalingen dækker lige tabet)", f.ease_low < f.ease_high ? `${num(f.ease)} (${num(f.ease_low)}–${num(f.ease_high)})` : num(f.ease)]], ["", "Point"]));
+    p(!f.use_known ? "Betalingen afhænger af brugen i 2017–2021. Den kender vi ikke for marken, så vi regner med den lave sats."
+      : f.rate_high >= 99 ? "Betalingen er den høje sats, fordi marken var i omdrift mindst ét år i 2017–2021."
+      : f.rate_high <= 1 ? "Betalingen er den lave sats, fordi marken var permanent græs i 2017–2021 eller er beskyttet natur."
+      : `Betalingen er et gennemsnit: ${num(f.rate_high)} % af marken får den høje sats efter brugen i 2017–2021, resten den lave.`, "muted");
+    p(`Betaling: ${num(f.payment)} kr. pr. ha én gang før skat. ${lossText(f)}${f.score_low < f.score_high ? ` Afhængigt af tabet giver det ${num(f.score_low)}–${num(f.score_high)} point.` : ""} Regnet som et tab for altid: ${num(f.score_forever)} point.`);
+  } else if (wet && f.apart) p(`${num(f.p3)} % af marken er beskyttet natur. Den er tit våd i forvejen, så et vådområde ændrer mindre her, og kommunen skal give lov til ændringer. Derfor får den ingen point. Den kan godt være med i et større projekt.`);
+  else if (wet) p("Marken har næsten ingen kulstofrig jord eller mulighed for vådområde.");
+  else {
+    if (f.forest === "none") p(forest.text);
+    if (f.conserved) p(`${num(f.conserved)} % af marken er fredet eller med i et fredningsforslag. Der gives normalt ikke tilskud til skov på den del. Styrelsen kan gøre en undtagelse i særlige tilfælde.`);
+    out.push(forestFacts(f, s, table));
+    if (f.forest !== "none") {
+      if (grants) p(`Tilskuddet er ${num(grants.forest_kr)} kr. pr. ha én gang, eller ${num(grants.forest_untouched_kr)} kr. som urørt skov. Det er ikke et tilsagn.`);
+      if (!f.forest_alone) p("Marken har ikke selv 1 ha i sammenhæng. Den kan kun komme med sammen med jorden ved siden af, som kan have en anden ejer.");
+      p("Udgifter til plantning og hegn er ikke trukket fra.", "muted");
+    }
+  }
+  if (wet && f.feed) p("Marken giver foder. Den kan være mere værd for en kvægbedrift, end tallet viser.", "muted");
+  const area = wet && f.graded ? areaText(f) : null; if (area) p(`${area} Området tæller ikke med i pointene.`);
+  p(wet ? `Skov i stedet: ${forest.text}` : f.graded ? `Vådområde i stedet: ${s.labels ? `karakter ${f.grade}, ` : ""}${num(f.score)} af 100 point.` : f.apart ? "Vådområde i stedet: marken er mest beskyttet natur i forvejen." : "Vådområde i stedet: marken egner sig ikke til det.");
+  const lots = JSON.parse(f.lots), open = el("a", lots.length === 1 ? "Åbn matriklen" : `Åbn de ${num(lots.length)} matrikler`);
+  if (lots.length) { open.href = `#matrikel=${lots.map((l) => encodeURIComponent(l[0])).join(",")}`; p().append(open, ": ", lots.map((l) => `${l[1]} ${l[2]}`).join("; ")); }
+  if (s.lookup) {   // only on the local map
+    out.push(ownersBox(wet && f.g_fields > 1 ? all.filter((x) => x.group === f.group) : [f], table));
+  }
+  return out;
+}
+// The property numbers under some fields. Only on the local map: the public files hold none.
+function ownersBox(fields, table) {
+  const by = new Map();
+  for (const x of fields) for (const [, m, pl, bfe, ha] of JSON.parse(x.lots)) {
+    const r = by.get(bfe) || { ha: 0, big: 0, lot: "" }; r.ha += ha; if (ha > r.big) { r.big = ha; r.lot = `${m} ${pl}`; } by.set(bfe, r);
+  }
+  const d = el("details"), link = el("a", "Slå ejeren op på tinglysning.dk"); link.href = "https://www.tinglysning.dk/tmv/"; link.target = "_blank"; link.rel = "noreferrer";
+  d.append(el("summary", `Ejendomme (${num(by.size)}), kun på din computer`), table([...by].sort((a, b) => b[1].ha - a[1].ha).map(([bfe, r]) => [`BFE ${bfe || "ukendt"}, fx ${r.lot}`, `${num(r.ha, 1)} ha`]), ["Ejendom", "Areal"]), link); return d;
+}
+// The project areas (local map only, `area_list` in map.yaml): the columns of the list, and one area with its fields.
+const AREA_COLUMNS = [["place", "Sted"], ["g_ha", "Hektar"], ["points", "Point"], ["g_fields", "Marker"], ["g_properties", "Ejen\u00addomme"], ["g_nature_ha", "Ved natur, ha"]];
+const sortAreas = (rows, key, up) => [...rows].sort((a, b) => (typeof a[key] === "string" ? a[key].localeCompare(b[key], "da-DK") : a[key] - b[key]) * (up ? 1 : -1) || b.g_ha - a.g_ha || b.points - a.points || a.group - b.group);
+function areaDetail(a, fields, s, pick) {
+  const table = (rows, first) => { const t = el("table"), row = (cells, to) => { const r = to.insertRow(); cells.forEach((c, i) => { const x = el(i ? "td" : "th"); if (!i) x.scope = to.tagName === "THEAD" ? "col" : "row"; x.append(c); r.append(x); }); };
+    row(first, t.createTHead()); const b = t.createTBody(); rows.forEach((r) => row(r, b)); return t; };
+  const link = (f) => { const b = el("button", `${f.crop}, ${f.place}`, "linkish"); b.type = "button"; b.addEventListener("click", () => pick(f.id)); return b; };
+  return [el("h3", `Samlet område ved ${a.place}`), el("p", `${num(a.g_fields)} marker, ${num(a.g_ha)} ha på ${a.g_properties === 1 ? "1 ejendom" : `${num(a.g_properties)} ejendomme`}. I gennemsnit ${num(a.points)} af 100 point, hvor store marker tæller mest.`),
+    el("p", a.g_nature_ha > 0 ? `${num(a.g_nature_ha)} ha ligger lige op ad beskyttet natur, som et vådområde kan udvide.` : "Ingen af markerne ligger lige op ad beskyttet natur."),
+    el("p", "Et skøn ud fra åbne data. Vi ved ikke, om ejerne vil være med.", "muted"),
+    table(fields.map((f) => [link(f), num(f.score), num(f.ha, 1)]), ["Mark", "Point", "Hektar"]), ...(s.lookup ? [ownersBox(fields, table)] : [])];
+}
+let layerControl;   // its key leaves out the forest plan while the fields are shown: the plan is dimmed then
+// The tabs of the overview: key -> [word in the address, name]. The map follows the tab: fields only on the first, highlighted parcels only on the second.
+const TABS = { fields: ["", "Marker"], parcels: ["matrikler", "Matrikler"], totals: ["areal", "Samlet areal"] };
+// The address of the overview: #overblik, #overblik=0316 for one kommune, &vis=skov for forest, &liste=omraader for the
+// project areas instead of single fields, &fane= for another tab than the first, and &mark=<number> for one chosen field.
+const overviewHash = (code, mode, tab = "fields", areas = false, field = null) => `overblik${code ? `=${code}` : ""}${mode === "forest" ? "&vis=skov" : ""}${areas ? "&liste=omraader" : ""}${TABS[tab][0] ? `&fane=${TABS[tab][0]}` : ""}${field ? `&mark=${field}` : ""}`;
+async function scoreView(s, url, grants, areaList, print) {   // areaList: { url, max_gap_m } or null
+  const [data, areas] = await Promise.all([get(url), areaList ? get(areaList.url) : []]), byGroup = new Map(areas.map((a) => [a.group, a]));
+  let asAreas = false, area = null, order = ["g_ha", false];   // asAreas: one row per area; area: the chosen one
+  const all = data.features.map((f) => f.properties), byId = new Map(data.features.map((f) => [f.properties.id, f])), field = (id) => byId.get(id).properties; let limit = 25, sel = null, active = false, kom, mode, m, on;   // kom: a kommune code, or null for all; mode: a key of SCORE_MODES, m: its settings
+  const wetMode = s.labels ? {} : { key: "band", on: ["80", "60", "40"], groups: [...BANDS, PROTECTED], intro: SCORE_MODES.wet.plain };   // no letters
+  const modes = { ...SCORE_MODES, wet: { ...SCORE_MODES.wet, ...wetMode } };
+  const none = ["literal", false], ids = ["score-fill", "score-edge", "score-area", "score-sel"], here = (f) => !kom || f.kommune === kom;
+  all.forEach((f) => { f.apart = f[modes.wet.key] === PROTECTED.k; f.graded = Boolean(f[modes.wet.key]) && !f.apart; });
+  map.addSource("scores", { type: "geojson", data });
+  const add = (id, type, paint) => map.addLayer({ id, type, source: "scores", filter: none, paint }, type === "fill" ? "highlight" : undefined);
+  add("score-fill", "fill", { "fill-color": "#999", "fill-opacity": 0.95 });
+  add("score-edge", "line", { "line-color": "#fff", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0, 14, 1] });
+  add("score-area", "line", { "line-color": "#c2410c", "line-width": 2.5 });
+  add("score-sel", "line", { "line-color": "#ffb000", "line-width": 4 });
+  const shown = () => { const k = $("score-sort").value; return all.filter((f) => on.has(f[m.key]) && here(f)).sort((a, b) => (k === "place" ? a.place.localeCompare(b.place, "da-DK") : (b[k] || 0) - (a[k] || 0)) || (mode === "wet" ? a.group - b.group : 0)); };   // a tie keeps the file's order
+  const areaRows = () => sortAreas(areas.filter((a) => !kom || a.kommune === kom), ...order);
+  const paint = () => { const f = sel == null ? null : field(sel), group = f && mode === "wet" && f.g_fields > 1 ? f.group : area;
+    map.setFilter("score-area", group != null ? ["==", ["get", "group"], group] : none); map.setFilter("score-sel", f ? ["==", ["get", "id"], f.id] : none); };
+  const listAreas = () => {
+    const rows = areaRows(), filter = ["in", ["get", "group"], ["literal", rows.map((a) => a.group)]];
+    map.setFilter("score-fill", filter); map.setFilter("score-edge", filter);
+    $("score-sum").textContent = `${num(rows.length)} samlede områder. Klik på en overskrift for at sortere.`;
+    const tr = el("tr"); AREA_COLUMNS.forEach(([k, text]) => {
+      const c = el("th"), b = el("button", text, "sorter"); c.scope = "col"; if (k !== "place") c.style.textAlign = "right"; b.type = "button"; b.dataset.key = k;
+      if (k === order[0]) { c.setAttribute("aria-sort", order[1] ? "ascending" : "descending"); b.append(order[1] ? "\u00a0▲" : "\u00a0▼"); }
+      b.addEventListener("click", () => { order = [k, k === order[0] ? !order[1] : k === "place"]; limit = 25; list(); $("score-list").querySelector(`[data-key=${k}]`).focus(); }); c.append(b); tr.append(c); });
+    $("score-list").tHead.replaceChildren(tr);
+    $("score-list").tBodies[0].replaceChildren(...rows.slice(0, limit).map((a) => {
+      const tr = el("tr", null, a.group === area ? "on" : ""), th = el("th"), b = el("button", a.place, "linkish"); th.scope = "row"; b.type = "button"; b.addEventListener("click", () => pickArea(a.group, true)); th.append(b);
+      tr.append(th, ...AREA_COLUMNS.slice(1).map(([k]) => el("td", num(a[k])))); return tr;
+    }));
+    $("score-more").hidden = rows.length <= limit;
+  };
+  const list = () => {
+    if (asAreas) { listAreas(); return; }
+    const rows = shown(), filter = ["all", ["in", ["get", m.key], ["literal", [...on]]], kom ? ["==", ["get", "kommune"], kom] : true];
+    map.setFilter("score-fill", filter); map.setFilter("score-edge", filter);
+    const mine = all.filter(here), total = Object.entries(s.all_fields).reduce((a, [k, n]) => a + (!kom || k === kom ? n : 0), 0), dry = mine.filter((f) => !f.graded && !f.apart).length, apart = mine.filter((f) => f.apart).length;
+    $("score-sum").textContent = `${num(rows.length)} marker på i alt ${num(rows.reduce((a, f) => a + f.ha, 0))} ha er vist. ` + (mode === "wet"
+      ? `${num(mine.length - dry - apart)} af ${num(total)} marker har fået point. ${num(apart)} er mest beskyttet natur i forvejen. ${num(dry)} egner sig ikke til vådområde. Se dem under Skov.` : `Vi har set på ${num(mine.length)} af ${num(total)} marker.`);
+    $("score-list").tBodies[0].replaceChildren(...rows.slice(0, limit).map((f) => {
+      const tr = el("tr"), th = el("th"), b = el("button", `${f.crop}, ${f.place}`, "linkish"); b.type = "button"; b.addEventListener("click", () => pick(f.id, true));
+      th.scope = "row"; th.append(mode === "wet" && s.labels && !f.apart ? gradeBadge(f.grade) : swatch(m.groups.find((g) => g.k === f[m.key]).color), " ", b); if (f.id === sel) tr.className = "on";
+      tr.append(th, ...m.cells(f).map((x) => el("td", x))); return tr;
+    }));
+    $("score-more").hidden = rows.length <= limit;
+  };
+  const inArea = (group) => all.filter((f) => f.group === group).sort((a, b) => b.score - a.score);
+  // The chosen field is in the address, so it can be copied. Not a new step for the browser's Back.
+  const address = () => { if (!active) return; const h = `#${overviewHash(kom, mode, "fields", asAreas, sel)}`; if (h !== location.hash) history.replaceState(null, "", h); $("tab-overview").href = h; };
+  const detail = () => { $("score-detail").hidden = sel == null && area == null;
+    if (sel != null) $("score-detail").replaceChildren(...fieldDetail(field(sel), all, s, mode, grants)); else if (area != null) $("score-detail").replaceChildren(...areaDetail(byGroup.get(area), inArea(area), s, (id) => pick(id, true)));
+    if (sel != null && area != null) { const b = el("button", "← Hele området", "linkish"); b.type = "button"; b.addEventListener("click", () => pickArea(area, true)); $("score-detail").prepend(b); }
+    if (sel != null) { const b = el("button", "Kopiér link til marken", "copy"), row = el("p", null, "noprint"); b.type = "button"; b.addEventListener("click", () => copyLink(b)); row.append(b);
+      const paper = el("button", "Udskriv eller gem som PDF", "copy"); paper.type = "button"; row.append(paper);
+      paper.addEventListener("click", async () => { const on = $("score-on"), was = on.checked; on.checked = true; show(); await print(paper, bounds([sel]), 15); on.checked = was; show(); });
+      $("score-detail").append(row); } };
+  const bounds = (ids) => { const box = new maplibregl.LngLatBounds(), add = (c) => (typeof c[0] === "number" ? box.extend(c) : c.forEach(add));
+    ids.forEach((id) => add(byId.get(id).geometry.coordinates)); return box; };
+  const zoomTo = (ids, padding) => { map.fitBounds(bounds(ids), { padding: Math.min(padding, $("map").clientHeight / 5), maxZoom: 15, duration: 0 }); };
+  const chosen = () => { $("error").hidden = true; detail(); list(); paint(); address(); $("score-detail").scrollIntoView({ block: "start" }); };
+  function pick(id, fly) { sel = id; chosen(); if (fly) zoomTo([id], 120); }
+  function pickArea(group, fly) { area = group; sel = null; chosen(); if (fly) zoomTo(inArea(group).map((f) => f.id), 60); }
+  // Single fields or whole project areas.
+  const setList = (on) => {
+    asAreas = on; limit = 25; if (!on) area = null; else if (sel != null) { area = byGroup.has(field(sel).group) ? field(sel).group : null; sel = null; }
+    for (const id of ["grades", "score-first"]) $(id).hidden = on;
+    for (const b of $("score-lists").children) b.setAttribute("aria-pressed", String(Boolean(b.dataset.areas) === on));
+    $("score-title").textContent = on ? "Samlede områder, der kan blive ét projekt" : m.title;
+    $("score-intro").textContent = on ? `Et område er mindst to egnede marker med højst ${areaList.max_gap_m} meter imellem og mindst ${areaList.min_score} point hver.${s.lookup ? " Listen er kun på din computer, ikke på den offentlige side." : ""}` : m.intro;
+    if (!on) heads(); detail(); paint();
+  };
+  const heads = () => { const tr = el("tr"); m.head.forEach((x, i) => { const c = el(i ? "td" : "th", x); if (!i) c.scope = "col"; tr.append(c); }); $("score-list").tHead.replaceChildren(tr); };
+  // Wetland or forest: another colouring, list and explanation of the same fields. The chosen field stays.
+  const setMode = (next) => {
+    mode = next; m = modes[mode]; on = new Set(m.on); limit = 25;
+    $("score-title").textContent = m.title; $("score-intro").textContent = m.intro; $("score-how").textContent = m.how;
+    for (const b of $("score-modes").children) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    $("score-sort").replaceChildren(...Object.entries(m.sorts).map(([k, text]) => new Option(text, k)));
+    heads(); $("score-lists").hidden = !areaList || mode !== "wet";
+    $("grades").replaceChildren(...m.groups.map((g) => {
+      const b = el("button", g.name); b.prepend(swatch(g.color)); b.type = "button"; b.title = mode === "wet" ? (g === PROTECTED ? g.name : s.labels ? ADVICE[s.labels[g.k]] : `${g.name} point`) : g.text; b.setAttribute("aria-pressed", String(on.has(g.k)));
+      b.addEventListener("click", () => { if (!on.delete(g.k)) on.add(g.k); b.setAttribute("aria-pressed", String(on.has(g.k))); limit = 25; list(); }); return b;
+    }));
+    const keys = mode === "wet" && s.labels ? Object.entries({ talk: "Tag en snak om vådområde", maybe: "Måske", leave: "Lad være" }).map(([k, text]) => {
+      const gs = m.groups.filter((g) => s.labels[g.k] === k); return [gs, `${gs[0].k}–${gs.at(-1).k}: ${text}`]; }).concat([[[PROTECTED], PROTECTED.name]]) : m.groups.map((g) => [[g], mode === "wet" && g !== PROTECTED ? `${g.name} point` : g.name]);
+    $("score-legend").replaceChildren(...keys.map(([gs, text]) => { const key = el("span", null, "key"); key.append(...gs.map((g) => swatch(g.color)), text); return key; }));
+    map.setPaintProperty("score-fill", "fill-color", ["match", ["get", m.key], ...m.groups.flatMap((g) => [g.k, g.color]), "#999"]);
+    detail(); paint();
+  };
+  $("score-modes").replaceChildren(...Object.entries(modes).map(([k, x]) => {
+    const b = el("button", x.name); b.type = "button"; b.dataset.mode = k; b.addEventListener("click", () => { location.hash = overviewHash(kom, k); }); return b; }));
+  if (areaList) $("score-lists").replaceChildren(...[["", "Marker"], ["1", "Samlede områder"]].map(([on, text]) => {
+    const b = el("button", text); b.type = "button"; b.dataset.areas = on; b.setAttribute("aria-pressed", String(!on)); b.addEventListener("click", () => { location.hash = overviewHash(kom, mode, "fields", Boolean(on)); }); return b; }));
+  $("score-sort").addEventListener("change", () => { limit = 25; list(); });
+  $("score-more").addEventListener("click", () => { limit += 100; list(); });
+  const show = () => {
+    const visible = active && $("score-on").checked; $("score-legend").hidden = !visible;
+    if (visible) document.body.dataset.scores = "1"; else delete document.body.dataset.scores;
+    layerControl.legend();
+    ids.forEach((id) => map.setLayoutProperty(id, "visibility", visible ? "visible" : "none"));
+    if (map.getLayer("forest_plan")) map.setPaintProperty("forest_plan", "fill-opacity", visible ? 0.06 : 0.25);   // its green looks like a grade
+  };
+  $("score-on").addEventListener("change", show); show(); $("scores").hidden = false; $("score-wait").hidden = true;
+  const setView = (code, wanted, wantAreas) => { if (code === kom && wanted === mode && wantAreas === asAreas) return;
+      kom = code; limit = 25; if (sel != null && !here(field(sel))) sel = null; if (area != null && kom && byGroup.get(area).kommune !== kom) area = null;
+      if (wanted !== mode) setMode(wanted); if (wantAreas !== asAreas) setList(wantAreas); detail(); paint(); list(); };
+  // ``link``: the field in the address, if any. Without one the field chosen before stays.
+  const open = (link) => { const f = byId.get(link);
+    if (!f) { fail("Marken i linket findes ikke på kortet. Den kan have fået en ny form."); return; }
+    if (!here(f.properties)) { fail("Marken i linket ligger i en anden kommune."); return; }
+    if (asAreas) area = byGroup.has(f.properties.group) ? f.properties.group : null;
+    pick(link, true); };
+  return { view: (overview, code, wanted, wantAreas, link) => { active = overview; show(); if (!overview) return;
+      setView(code, wanted, wantAreas); if (link && link !== sel) open(link); address(); },
+    chosen: () => (active && sel != null ? field(sel) : null),
+    click: (e) => { const f = active && $("score-on").checked && map.queryRenderedFeatures(e.point, { layers: ["score-fill"] })[0]; if (f && asAreas) pickArea(f.properties.group, false); else if (f) pick(f.properties.id, false); return Boolean(f); } };
+}
+
+(async () => {
+  const meta = await get("data/meta.json");
+  ejerlav = meta.ejerlav || {};
+  const v = `?v=${encodeURIComponent(meta.generated_at)}`;
+  let scoreMode = "wet", asAreas = false;   // asAreas: the list of project areas, only where the export has it
+  const tabs = Object.keys(TABS).filter((t) => t !== "fields" || meta.scores); let tab = tabs[0];
+  $("tabs").replaceChildren(...tabs.map((t) => { const a = el("a", TABS[t][1]); a.dataset.tab = t; return a; }));
+  let area = meta.areas[0];   // the kommune chosen in the overview; the first is all of them
+  const inArea = (p) => area === meta.areas[0] || p.kommune === area.code;
+  const showArea = (a = meta.areas[0]) => map.fitBounds([a.bounds.slice(0, 2), a.bounds.slice(2)], { padding: 20, duration: 0 });
+  showArea();
+  for (const n of meta.numbers) {
+    $("metric").append(new Option(n.pick || n.label.replace(/^heraf /, "Lavbund ").replace("Lavbund søer", "Søer (§3)").replace("Lavbund til etablering", "Projekt med tilsagn til etablering"), n.metric));
+  }
+  $("areas").replaceChildren(...meta.areas.map((a, i) => {
+    const b = el("button", i ? a.name : meta.areas.length > 3 ? "Alle" : "Begge"); b.type = "button"; b.dataset.code = a.code;
+    b.addEventListener("click", () => { location.hash = overviewHash(i ? a.code : null, scoreMode, tab, asAreas); }); return b;
+  }));
+  const setTab = (word) => {
+    tab = tabs.find((t) => TABS[t][0] === (word || "")) || tabs[0];
+    for (const t of Object.keys(TABS)) $(`pane-${t}`).hidden = t !== tab;
+    for (const a of $("tabs").children) {
+      a.href = `#${overviewHash(area === meta.areas[0] ? null : area.code, scoreMode, a.dataset.tab, asAreas)}`;
+      if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    }
+  };
+  if (meta.monitor) { const a = el("a", "Se Grøn Trepart i tal pr. kommune"); a.href = meta.monitor; $("monitor").append(a, " (kun på din computer)".repeat(meta.public ? 0 : 1)); $("monitor").hidden = false; }
+  const totals = () => {
+    $("summary").tBodies[0].replaceChildren(...meta.numbers.map((n) => {
+      const tr = el("tr", null, n.part ? "part" : ""), th = el("th", n.label), t = n.totals[area.code]; th.scope = "row";
+      tr.append(th, el("td", num(t.ha)), el("td", `${num(t.ha / area.ha * 100, 1)} %`), el("td", num(t.parcels))); return tr;
+    }));
+    $("floor").textContent = `${area.name} er ${num(area.ha)} ha, og andelen er af hele det areal, også på linjer med "heraf". En matrikel tæller med, når laget dækker mindst ${num(meta.min_overlap_m2)} m² af den. En matrikel kan være med på flere linjer.`;
+  };
+  $("credits").textContent = `Kilder: ${meta.credits.join("; ")}. Kommunegrænser: DAGI (CC BY 4.0). ${meta.attributions.map((a) => a + " ").join("")}Beregningerne er vores egne og ikke godkendt af myndighederne.`;
+  $("version").textContent = `Data hentet ${new Date(meta.observed_at).toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" })}. Metode ${meta.methodology_version}.`;
+
+  const parcels = get(`data/parcels.json${v}`);   // the numbers; the shapes come from parcels.pmtiles, only for the area in view
+  maplibregl.addProtocol("pmtiles", new pmtiles.Protocol().tile);
+  await loaded;
+  map.addSource("kommune", { type: "geojson", data: `data/kommune.geojson${v}` });
+  map.addLayer({ id: "kommune", type: "line", source: "kommune", paint: { "line-color": lineColor("kommune"), "line-width": 1.5, "line-dasharray": [3, 2] } });
+  map.addControl(new BasemapControl(new Set(["kommune", "parcels", "scores", ...meta.layers.map((x) => x.source)])), "top-right");
+  // Layers keep the list's order, first on top, whichever is switched on first.
+  const below = (x) => {
+    const above = meta.layers.slice(0, meta.layers.indexOf(x)).reverse().find((y) => map.getLayer(y.source));
+    return above ? above.source : map.getLayer("highlight") ? "highlight" : "kommune";
+  };
+  const tiled = (name) => ({ type: "vector", url: `pmtiles://${new URL(`data/${name}.pmtiles${v}`, location.href)}` });
+  const setLayer = async (x, on) => {
+    if (!map.getSource(x.source)) {
+      if (!on) return;
+      map.addSource(x.source, x.tiles ? tiled(x.source) : { type: "geojson", data: `data/${x.source}.geojson${v}` });
+      const color = x.classes ? ["match", ["get", "k"], ...x.classes.flatMap((k) => [k.value, k.color]), "#999"] : x.color;
+      map.addLayer({ id: x.source, type: "fill", source: x.source, ...(x.tiles && { "source-layer": x.source }), paint: { "fill-color": color, "fill-opacity": x.source === "forest_plan" ? 0.25 : 0.5, "fill-antialias": false } }, below(x));
+    }
+    map.setLayoutProperty(x.source, "visibility", on ? "visible" : "none");
+  };
+  layerControl = new LayerControl(meta, setLayer); map.addControl(layerControl, "top-left");
+  for (const x of [...meta.layers].reverse()) if (x.visible) await setLayer(x, true);
+
+  const data = await parcels;
+  map.addSource("parcels", tiled("parcels"));
+  map.addLayer({ id: "highlight", type: "fill", source: "parcels", "source-layer": "parcels", filter: ["literal", false], paint: { "fill-color": "#e6007a", "fill-opacity": 0.45 } }, "kommune");
+  map.addLayer({ id: "parcels", type: "line", source: "parcels", "source-layer": "parcels", minzoom: 12, paint: { "line-color": lineColor("parcels"), "line-width": ["interpolate", ["linear"], ["zoom"], 12, 0.3, 16, 1.2], "line-opacity": 0.7 } }, "highlight");
+  map.addLayer({ id: "hit", type: "fill", source: "parcels", "source-layer": "parcels", paint: { "fill-opacity": 0 } }, "kommune");
+  map.addLayer({ id: "veil", type: "fill", source: "parcels", "source-layer": "parcels", filter: ["literal", false], paint: { "fill-color": "#fff", "fill-opacity": 0.45, "fill-antialias": false } }, "parcels");
+  map.addLayer({ id: "selected", type: "line", source: "parcels", "source-layer": "parcels", filter: ["literal", false], paint: { "line-color": lineColor("selected"), "line-width": 3 } });
+
+  // The address says what is shown: nothing = the start, #matrikel=<id>,<id> = that land, #overblik = the totals.
+  // Links to one parcel from before (#matrikel=<id>) keep working.
+  const byId = new Map(data.map((p) => [String(p.id), p]));
+  const setArea = (code) => {
+    area = meta.areas.find((a) => a.code === code) || meta.areas[0];
+    for (const b of $("areas").children) b.setAttribute("aria-pressed", String(b.dataset.code === area.code));
+    totals();
+  };
+  let scores = null;   // fetched the first time the overview is shown
+  const showScores = (on) => {
+    if (on && meta.scores && !scores) scores = scoreView(meta.scores, `data/field_scores.geojson${v}`, meta.grants, meta.area_list ? { ...meta.area_list, url: `data/areas.json${v}` } : null, printNow).catch((e) => { console.error(e); scores = null; $("score-wait").hidden = true; fail("Markerne kunne ikke hentes. Genindlæs siden."); });
+    if (scores) scores.then((s) => { if (s) { scores.now = s; s.view(document.body.dataset.view === "overview" && tab === "fields", area === meta.areas[0] ? null : area.code, scoreMode, asAreas, new URLSearchParams(location.hash.slice(1)).get("mark")); } });
+  };
+  let land = "#", camera = null;   // the land last shown, and where the overview's map was
+  let picked = [], keepMap = false;   // keepMap: the land was chosen on the map, so the map stays put
+  const go = (ids) => { location.hash = ids.length ? `matrikel=${ids.map(encodeURIComponent).join(",")}` : ""; };
+  const remove = (id) => { keepMap = true; go(picked.filter((x) => x !== id)); };
+  const draw = () => { if (picked.length) showLand(meta, picked.map((id) => byId.get(id)), remove); };
+  const route = () => {
+    const link = new URLSearchParams(location.hash.slice(1)), ids = [...new Set((link.get("matrikel") || "").split(",").filter(Boolean))];
+    const before = document.body.dataset.view, stay = keepMap; keepMap = false; $("error").hidden = true;
+    picked = ids.filter((id) => byId.has(id));
+    if (picked.length < ids.length) fail(ids.length === 1 ? "Matriklen i linket findes ikke på kortet." : "En af matriklerne i linket findes ikke på kortet.");
+    const view = picked.length ? "page" : link.has("overblik") ? "overview" : "start";
+    for (const v of ["start", "page", "overview"]) $(v).hidden = v !== view;
+    document.body.dataset.view = view; $("below").hidden = $("hint").hidden = view !== "page";
+    if (view === "page") land = location.hash;
+    const areaBefore = area; if (view === "overview") { scoreMode = link.get("vis") === "skov" ? "forest" : "wet"; asAreas = Boolean(meta.area_list) && scoreMode === "wet" && link.get("liste") === "omraader"; setArea(link.get("overblik")); setTab(link.get("fane")); highlight(); $("tab-overview").href = location.hash; }
+    if (view === "start") { $("q").value = ""; land = "#"; }
+    $("tab-land").href = land;   // back to the land you were looking at
+    for (const [id, on] of [["tab-land", view !== "overview"], ["tab-overview", view === "overview"]]) { if (on) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current"); }
+    if (before === "overview" && view !== before) camera = { center: map.getCenter(), zoom: map.getZoom() };
+    showScores(view === "overview" && tab === "fields");
+    if (view !== "overview" && $("metric").value) { $("metric").value = ""; highlight(); }
+    const chosen = ["in", ["get", "id"], ["literal", picked]];
+    map.setFilter("selected", chosen); map.setFilter("veil", picked.length ? ["!", chosen] : ["literal", false]); draw();
+    if (view !== before) { scrollTo(0, 0); map.resize(); if (view !== "start") $(view === "page" ? "name" : "overview-title").focus({ preventScroll: true }); }
+    if (view === "overview" && (before !== view || area !== areaBefore)) { if (camera && area === areaBefore) map.jumpTo(camera); else showArea(area); }
+    if (view === "page" && !stay) {
+      map.fitBounds(pickedBox(), { padding: 60, maxZoom: 16, duration: 0 });
+    }
+  };
+  // On the page of some land a click adds or removes a parcel; elsewhere it opens one.
+  map.on("click", "hit", (e) => {
+    if (scores && scores.now && scores.now.click(e)) return;   // a scored field in the overview
+    if (map.getZoom() < 12) { map.easeTo({ center: e.lngLat, zoom: 13.5 }); return; }   // borders are not drawn yet
+    const id = String(e.features[0].properties.id), adding = picked.length > 0;
+    keepMap = adding; go(!adding ? [id] : picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
+  });
+  map.on("mouseenter", "hit", () => { map.getCanvas().style.cursor = "pointer"; });
+  map.on("mouseleave", "hit", () => { map.getCanvas().style.cursor = ""; });
+  searchBox(data, (p) => go([String(p.id)]), meta.addresses ? () => get(`data/addresses.json${v}`) : null);
+  $("compare").addEventListener("input", draw);
+  // Also for Ctrl+P: then the map is printed as it stands on the screen.
+  let photo = false, closed = [], title = "";
+  const pickedBox = () => { const box = new maplibregl.LngLatBounds(); picked.forEach((id) => box.extend(byId.get(id).b)); return box; };
+  window.addEventListener("beforeprint", () => {
+    const list = picked.map((id) => byId.get(id)), f = !list.length && scores && scores.now ? scores.now.chosen() : null;
+    if (!list.length && !f) return;
+    if (f) { fieldPaper(meta, f); document.body.classList.add("sheet"); } else paperText(meta, list);
+    if (!photo) try { paperMap().catch((e) => console.error(e)); } catch (e) { console.error(e); }
+    closed = [...document.querySelectorAll("#page details, #below details, footer details")].filter((d) => !d.open); closed.forEach((d) => { d.open = true; });
+    title = document.title; document.title = f ? `Landskifte mark ${f.place} ${f.id}` : `Landskifte ${list.length === 1 ? `matrikel ${list[0].matr} ${place(list[0])}` : `${list.length} matrikler`}`;
+  });
+  window.addEventListener("afterprint", () => { photo = false; document.body.classList.remove("sheet"); closed.forEach((d) => { d.open = false; }); closed = []; if (title) document.title = title; title = ""; });
+  async function printNow(b, box, maxZoom) {
+    const was = b.textContent; b.disabled = true; b.textContent = "Gør klar …";
+    try { await paperPhoto(box, maxZoom); photo = true; } catch (e) { console.error(e); }
+    b.disabled = false; b.textContent = was; window.print();
+  }
+  $("print").addEventListener("click", () => printNow($("print"), pickedBox(), 16));
+  $("link").addEventListener("click", () => copyLink($("link")));
+  if (meta.grants && meta.tax_check) {
+    const t = meta.tax_check;
+    $("limits").textContent = `Et skøn, ikke rådgivning. Ikke medregnet: hvad jorden kan sælges for bagefter, skat, renter og prisstigninger. Et projekt eller ny skov binder normalt jorden varigt. Vi regner med, at et vådområde fritager for afgiften. Afgiften er en politisk aftale, ikke en lov: ${num(t.kr_per_ton)} kr. pr. ton og ${num(t.tons_per_ha[0])}–${num(t.tons_per_ha[1])} ton pr. ha om året (vores skøn), regnet fuldt alle år.`;
+  }
+
+  $("share").value = meta.highlight_share;
+  let drawHits;
+  const highlight = () => {
+    const m = tab === "parcels" && $("metric").value, s = Number($("share").value);
+    $("limit").hidden = !m;
+    const hit = m ? data.filter((p) => inArea(p) && (p[m] || 0) >= s) : [];
+    // "match" looks an id up directly. Not feature state: tens of thousands of states make zooming stutter (seen in Lavland).
+    // Every new filter redraws all tiles, so wait until the slider rests (dragging queued up 10 s of work).
+    clearTimeout(drawHits); drawHits = setTimeout(() => map.setFilter("highlight", hit.length ? ["match", ["get", "id"], hit.map((p) => p.id), true, false] : ["literal", false]), 120);
+    if (!m) return;
+    $("count").textContent = `${num(hit.length)} matrikler, hvor det dækker mindst ${num(s * 100)} % af arealet. De er i alt ${num(hit.reduce((a, p) => a + p.ha, 0))} ha.`;
+  };
+  $("metric").addEventListener("change", highlight); $("share").addEventListener("input", highlight);
+  window.addEventListener("hashchange", route); route();
+  document.body.dataset.ready = "1";
+})().catch((e) => { console.error(e); fail("Kortets data kunne ikke hentes. Genindlæs siden, eller prøv igen senere."); });
+</script>
+</body>
+</html>
